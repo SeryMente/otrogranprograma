@@ -1,0 +1,86 @@
+{
+  "version": 4,
+  "moneda": "MXN",
+  "actualizado": "2026-12-06",
+  "responsable": "Víctor Hugo Torres Méndez",
+  "necesidades": [
+    {
+      "id": "cibercafe",
+      "titulo": "Cibercafé",
+      "tipo": "recurrente",
+      "estado": "activa",
+      "costo_centavos": null
+    },
+    {
+      "id": "alimentacion",
+      "titulo": "Alimentación",
+      "tipo": "recurrente",
+      "estado": "activa",
+      "costo_centavos": null
+    },
+    {
+      "id": "transporte",
+      "titulo": "Transporte",
+      "tipo": "recurrente",
+      "estado": "activa",
+      "costo_centavos": null
+    },
+    {
+      "id": "salud",
+      "titulo": "Salud",
+      "tipo": "recurrente",
+      "estado": "activa",
+      "costo_centavos": null
+    },
+    {
+      "id": "medicamentos",
+      "titulo": "Medicamentos (si se incorpora)",
+      "tipo": "recurrente",
+      "estado": "prevista",
+      "costo_centavos": null
+    },
+    {
+      "id": "impresora",
+      "titulo": "Insumos de impresora para los volantes",
+      "tipo": "puntual",
+      "estado": "prevista",
+      "orden": null,
+      "costo_centavos": null
+    }
+  ],
+  "ingresos": [],
+  "egresos": [],
+  "reembolsos": [],
+  "asignaciones": [],
+  "reservas_meta": [],
+  "correcciones": [],
+  "cortes": [],
+  "sesiones": [],
+  "especie": [],
+  "periodo_recaudacion": {
+    "inicio": null
+  },
+  "igualacion": {
+    "estado": "en_preparacion",
+    "id": null,
+    "aliado": null,
+    "inicio": null,
+    "cierre": null,
+    "techo_centavos": null,
+    "comprometido_centavos": null,
+    "necesidad_id": null,
+    "medio": null,
+    "evidencia": null,
+    "condiciones": null
+  },
+  "conciliacion": {
+    "estado": "pendiente",
+    "fecha": null,
+    "efectivo_centavos": null,
+    "banco_centavos": null,
+    "esperado_efectivo": null,
+    "esperado_banco": null,
+    "movimientos": null,
+    "evidencia": null
+  }
+}
