@@ -1,63 +1,24 @@
-# Cuentas claras · implementación activa
+# Cuentas Claras v4 — operación y fuente única
 
-## Principio rector
+**Estado inicial real:** revisión 1 migrada sin movimientos, periodo no inaugurado, ninguna meta secuenciada ni campaña activa. Los ensayos son aislados y no son donaciones. El responsable elige el día real del periodo y cada publicación. No se importan ayudas anteriores.
 
-Cada ingreso y gasto publicado debe ser trazable. Avisos, compromisos, dinero recibido, saldo del libro y saldo bancario son cosas distintas. Se muestran los pendientes sin inventar comprobaciones.
+## Uso
+1. En `/admin/`, autentícate como administrador y abre Cuentas Claras.
+2. Inaugura cuando corresponda; prepara y ordena necesidades y costos reales. El campo vacío de costo es desconocido.
+3. Al empezar a trabajar registra corte (importe bruto recibido desde el corte anterior; 0 solo si se contó, pendiente si no se conoce) y sesión. Regulariza un corte pendiente solo por su importe atribuible no registrado. Al acabar, registra resultado, siguiente paso y minutos efectivos; vacío si no se midió. Interrumpida es un estado válido.
+4. Registra aportación externa, propia definitiva, anticipo recuperable, gasto, reserva o liberación. Para gastos de caja se consumen primero reservas compatibles y luego ingresos libres compatibles del mismo medio por fecha e ID. El anticipo propio es gasto económico, no ingreso ni caja; el reembolso realmente efectuado usa caja y reduce el anticipo, sin duplicar gasto. No mezclar vida privada. Los destinos restringidos solo corresponden a condiciones realmente aceptadas.
+5. Conciliación: cuenta efectivo o contrasta banco; puedes dejar un medio sin comprobar. Un movimiento posterior vuelve no vigente el cotejo. Una devolución real utiliza fondos libres del ingreso original y no es gasto; libera antes las reservas cuando corresponda. Una anulación corrige un error, no simula una devolución.
+6. Revisa cifras y texto público, confirma explícitamente y publica. Se coteja la revisión y el ID de solicitud exactos. Si falla o queda incierto, no dupliques: reintenta la misma solicitud o actualiza y coteja. No se crean datos desde el panorama público.
 
-## Archivos activos
+## Cálculo
+Importes en centavos enteros de MXN. Caja por medio = ingresos monetarios − gastos de caja − reembolsos − devoluciones. Disponible = caja − reservas. Gasto económico = gastos de caja + gastos por anticipo (sin sumar reembolso). Anticipos pendientes = gastos por anticipo − reembolsos. Cada peso externo se clasifica como gastos recurrentes, adquisición, reserva, sin asignar o devuelto; se distingue aporte propio definitivo y aliado. Aportes en especie no incrementan caja. No se publican datos clínicos, identificadores de donantes, localización precisa ni actividad privada.
 
-- `libro-publico.json`: única fuente financiera activa.
-- `transparencia.html`: consulta, filtros, detalle de movimientos, necesidades, condiciones de igualación, exportación y cotejo.
-- `index.html` y `comunicacion/index.html`: incrustan el mismo instrumento; `assets/js/cuentas-plan.js` calcula la planificación y distribución sin crear una segunda fuente.
+## Peso por peso
+Solo se configura con aliado real, autorización pública, compromiso acreditado, evidencia y condiciones. La igualdad es 1:1 hasta el límite acordado; el orden es fecha e identificador. Se excluyen aporte propio, igualación y ayudas no elegibles. Una devolución disminuye el devengo; un exceso de dinero ya recibido queda visible hasta su devolución real. El cierre/suspensión detiene elegibilidad posterior. No se anuncia ni se registra un compromiso ficticio. V4 admite una campaña con su historial; para nuevas campañas tras cerrar se requiere extensión explícita.
 
-Los archivos financieros anteriores bajo `assets/data/` se conservan para la página histórica, no como fuentes activas paralelas.
+## Arquitectura y seguridad
+La única fuente activa tras el cambio de interfaz es `public.ogp_finance_revisions` en el Supabase existente. Lectura pública, escritura administrativa autenticada, validación SQL autoritativa, revisiones consecutivas, ID de solicitud único, sin actualización/borrado del historial por cliente. `libro-publico.json` y `assets/data/libro-publico-v3-archivo.json` son antecedentes v3, no fuente activa ni respaldo silencioso. Si la fuente falla, no se simula saldo cero. Los CSV/JSON y huella corresponden a la revisión leída; no son auditoría bancaria. El historial de snapshots es público: **revisa antes de publicar**, una corrección no elimina la historia.
 
-## Datos y trazabilidad
+Migraciones reproducibles: `CUENTAS-CLARAS-V4.sql`, `CUENTAS-CLARAS-V4-HARDENING.sql`, `CUENTAS-CLARAS-V4-GUARD-FIX.sql`. No ejecutar nuevamente en la base existente. Modelo puro `assets/js/cuentas-ledger.js`, lector/publicador `assets/js/cuentas-ledger-client.js`, captura `admin/finance-admin.js`. Pruebas unitarias y Playwright sin credenciales reales; pruebas SQL transaccionales revertidas.
 
-Ingresos y egresos contienen identificador, fecha y monto en centavos. Origen, destino, concepto, necesidad y comprobante se publican cuando constan. No se infieren asignaciones entre aportes y gastos. `asignaciones` vincula identificadores de ingresos y egresos con un importe en centavos; los acumulados no pueden superar sus movimientos. Una asignación inválida bloquea la presentación del libro.
-
-Las correcciones identifican el movimiento, fecha y motivo. No se reemplaza silenciosamente la historia. El repositorio ofrece versiones consultables, pero no es inmutable ni constituye una auditoría independiente.
-
-## Verificación
-
-- Confirmar un ingreso exige contraste bancario o recuento de efectivo por el responsable; el formulario solo prepara un correo.
-- Los comprobantes se publican con datos personales ocultos. Su ausencia se muestra como pendiente.
-- Una conciliación documenta periodo, saldo inicial y final, movimientos y diferencias. Hasta publicarla no se afirma que el saldo bancario esté verificado.
-- JSON y CSV permiten descargar registros. La huella SHA-256 identifica los datos y el cotejo compara con el archivo de GitHub; ninguna de estas operaciones confirma por sí sola una transferencia.
-
-## Igualación peso por peso
-
-Antes de activar: aliado y compromiso escrito, fechas, límite, criterios de elegibilidad, orden y desempates, tratamiento de duplicados, devoluciones y excedentes. Se distinguen compromiso y dinero recibido. El simulador está separado del libro y nunca crea un movimiento.
-
-Estado inicial: en preparación, sin aliado, periodo o límite confirmados. No hay promesa de duplicación vigente.
-
-## Panorama y planificación (v3)
-
-La vista principal tiene dos elementos: una meta de adquisición y los gastos recurrentes. El libro conserva una única fuente. En `necesidades`, cada elemento tiene `id`, `titulo`, `tipo` (recurrente/puntual), `estado` (prevista/activa/cumplida/cancelada) y `costo_centavos` (entero positivo o null). Las adquisiciones tienen `orden` (entero positivo único o null). La primera adquisición secuenciada que no esté cumplida o cancelada es la meta mostrada; si su financiación está cubierta, permanece hasta que el responsable confirme su cumplimiento. Las recurrentes activas permanecen visibles sin alterar la cola de adquisiciones.
-
-Alimentación, cibercafé, transporte y salud son recurrentes activos. Salud es una categoría financiera general; no se publican datos clínicos. Si medicamentos se activa por separado, cada gasto debe clasificarse una sola vez. Medicamentos queda como categoría prevista, no como gasto declarado. Los insumos de impresión previos siguen en la planificación sin prioridad asignada. No hay precio ni meta activos inventados. El inicio de la recaudación sigue sin declarar (`periodo_recaudacion.inicio: null`).
-
-### Registro y derivación
-
-- Las nuevas aportaciones se registran una sola vez en `ingresos`, con `origen_tipo: "aportacion"`, `medio: "efectivo"` o `"transferencia"`, ID, fecha y monto en centavos. Requieren inicio del periodo declarado y fecha dentro del periodo. El código histórico `"limosna"` sigue admitido con su clasificación original y se distingue expresamente si aparece. No se reclasifican ayudas históricas.
-- Una reserva de dinero para una adquisición secuenciada se registra en `reservas_meta` con `ingreso_id`, `necesidad_id` y `monto_centavos`. El contador de la meta aumenta al cargar el libro actualizado; no se asigna automáticamente el efectivo sin destino expreso.
-- Al gastar, se registra el egreso y su necesidad y se usa la asignación existente ingreso-egreso. Si se gasta una reserva, reducirla en el mismo cambio del libro para no contar ese importe como reserva y pago a la vez. Una reserva no constituye gasto.
-- Progreso de la meta = reserva vigente + pagos registrados vinculados a la necesidad. Se muestran ambos por separado, y también sus partes atribuibles a las aportaciones en efectivo (y ayudas históricas en efectivo, cuando existan). No se inventa la procedencia de un gasto.
-- Cada ingreso puede financiar reservas y gastos hasta su importe; los gastos tampoco se sobreasignan. Las reservas no pueden superar el saldo registrado. Una inconsistencia bloquea la vista completa.
-- Distribución del efectivo recibido = gasto recurrente vinculado + gasto de adquisición vinculado + reservas + otros gastos vinculados + efectivo sin asignación explícita. Las categorías recurrentes muestran su gasto total y la parte vinculada a efectivo recibido. Las transferencias se incluyen en el libro general, no en la distribución de efectivo.
-- No existen captura pública, asignación automática arbitraria ni sincronización bancaria. Las altas de movimientos, reservas, cambios de secuencia y correcciones son responsabilidad del operador a través del único libro. La interfaz administrativa de captura y los reportes de trabajo no forman parte de esta entrega.
-- Peso por peso se conserva en preparación como siguiente tarea; no se activa ni se modifica su lógica.
-
-## Cuenta
-
-La CLABE heredada es 072164011486478766, Banorte. Su titular sigue pendiente de confirmar. No debe alentarse una transferencia antes de confirmarlo. No se ofrece deducibilidad fiscal ni se presume una figura jurídica constituida.
-
-## Operación responsable
-
-Víctor Hugo Torres Méndez publica los movimientos confirmados y sus cortes. No existe sincronización automática con el banco ni edición pública de datos financieros. La transparencia no implica exponer identidad, referencias bancarias completas ni información sensible de aportantes.
-
-## Presentación pública · 2026-12-06
-
-Por decisión expresa del responsable, se utiliza la denominación conceptual **Servidor público freelancer**, con aclaración visible: iniciativa ciudadana independiente, sin cargo ni representación gubernamental. No se presenta como nombramiento, categoría jurídica oficial ni afiliación estatal. El QR y las rutas permanecen intactos. El panorama distingue meta de adquisición (fondo azul profundo, avance solo con meta y costo conocidos) de sostenimiento (fondo verde suave, gasto real por categoría). El reparto del efectivo se deriva de las asignaciones y reservas; no se genera barra cuando no hay efectivo. La presentación funciona directamente y dentro de Normalidad.
-
-La denominación de nuevas ayudas comunicadas es aportación voluntaria. Se conserva la distinción histórica, sin atribuir un destino a fondos no asignados. Los anticipos, aportaciones propias, reembolsos, vida privada y aportaciones en especie requieren el tratamiento contable acordado en la siguiente ampliación; no se introducen como nuevos tipos de movimientos en esta entrega de presentación. La captura administrativa y los reportes de sesiones permanecen pendientes. Peso por peso queda inactivo.
+Capacidad v4: máximo 5,000 registros por colección y 1 MiB por snapshot; cuando se aproxime al límite, diseñar archivo/continuidad con evidencia, no eliminar historial. No hay pagos automáticos, verificación del titular bancario, certificación contable ni garantía fiscal. La CLABE no debe utilizarse hasta confirmar titularidad. No se modifica el QR ni se amplía la identidad a representación gubernamental.

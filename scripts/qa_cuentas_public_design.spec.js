@@ -1,8 +1,10 @@
 const {test,expect}=require('@playwright/test');
+const {mockPublic}=require('./lib/finance-fixture.cjs');
 const url='http://127.0.0.1:4173/';
 for(const [width,height] of [[240,320],[320,568],[390,844],[768,1024],[1280,900]]){
  test('public finances distinct accessible layout '+width+'x'+height,async({page})=>{
   await page.setViewportSize({width,height});
+  await mockPublic(page);
   await page.goto(url+'transparencia.html');
   await expect(page.locator('#load-state')).toContainText('Libro consultado');
   await expect(page.locator('.public-identity')).toContainText('Servidor público freelancer');
@@ -26,7 +28,8 @@ for(const [width,height] of [[240,320],[320,568],[390,844],[768,1024],[1280,900]
 }
 test('public identity and financial design are embedded in Normalidad',async({page})=>{
  await page.setViewportSize({width:320,height:700});
- await page.goto(url+'comunicacion/',{waitUntil:'domcontentloaded'});
+ await mockPublic(page);
+  await page.goto(url+'comunicacion/',{waitUntil:'domcontentloaded'});
  await expect(page.locator('.independent-role')).toContainText('Servidor público freelancer');
  await expect(page.locator('.independent-role')).toContainText('sin cargo ni representación gubernamental');
  await page.locator('#transparency-details>summary').click();
