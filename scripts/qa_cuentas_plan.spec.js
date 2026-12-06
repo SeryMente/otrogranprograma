@@ -7,6 +7,8 @@ test('two-element panorama, queue, and no invented goal',async({page})=>{
   await page.goto(url);
   await expect(page.locator('#load-state')).toContainText('Libro consultado');
   await expect(page.locator('#goal-card')).toContainText('Todavía no se ha secuenciado');
+  await expect(page.locator('#goal-card progress')).toHaveCount(0);
+  await expect(page.locator('.distribution-bar')).toHaveCount(0);
   await expect(page.locator('#recurring-card')).toContainText('Alimentación');
   await expect(page.locator('#recurring-card')).toContainText('Cibercafé');
   await expect(page.locator('#recurring-card')).not.toContainText('Medicamentos');
@@ -21,7 +23,7 @@ test('two-element panorama, queue, and no invented goal',async({page})=>{
 test('reported cash updates the reserved goal and recurring amounts',async({page})=>{
   const d=structuredClone(baseline);d.actualizado='2026-12-06';d.periodo_recaudacion.inicio='2026-12-06';
   const g=d.necesidades.find(n=>n.id==='impresora');g.orden=1;g.costo_centavos=10000;
-  d.ingresos.push({id:'qa-i',fecha:'2026-12-06',origen_tipo:'limosna',medio:'efectivo',monto_centavos:10000});
+  d.ingresos.push({id:'qa-i',fecha:'2026-12-06',origen_tipo:'aportacion',medio:'efectivo',monto_centavos:10000});
   d.egresos.push({id:'qa-e',fecha:'2026-12-06',necesidad_id:'alimentacion',monto_centavos:2000});
   d.asignaciones.push({ingreso_id:'qa-i',egreso_id:'qa-e',monto_centavos:2000});
   d.reservas_meta.push({ingreso_id:'qa-i',necesidad_id:'impresora',monto_centavos:6000});
@@ -29,6 +31,9 @@ test('reported cash updates the reserved goal and recurring amounts',async({page
   await page.goto(url);
   await expect(page.locator('#load-state')).toContainText('Libro consultado');
   await expect(page.locator('#goal-card progress')).toHaveJSProperty('value',6000);
+  await expect(page.locator('#goal-card .goal-percent')).toHaveText('60%');
+  await expect(page.locator('.distribution-bar')).toHaveCount(1);
+  await expect(page.locator('#alms-distribution')).toContainText('Distribución de las aportaciones en efectivo');
   await expect(page.locator('#recurring-card')).toContainText('20.00');
   await expect(page.locator('#alms-distribution')).toContainText('100.00');
   await expect(page.locator('#alms-distribution')).toContainText('60.00');
