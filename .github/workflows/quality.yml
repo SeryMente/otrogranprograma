@@ -95,6 +95,8 @@ jobs:
           node --check assets/js/mobile-shell.js
           node --check assets/js/app.js
           node --check scripts/lib/sync-benchmark.js
+          node --check assets/js/cuentas-plan.js
+          node --test scripts/test_cuentas_plan.cjs
       - name: Contrato narrativo inmutable
         run: |
           python3 - <<'PY'
