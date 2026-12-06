@@ -15,6 +15,7 @@ async function fetchText(url){const r=await fetch(url,{cache:'no-store',signal:A
     const [publicHtml,adminHtml,comm,client,admin,model,worker]=await Promise.all(['transparencia.html','admin/','comunicacion/','assets/js/cuentas-ledger-client.js','admin/finance-admin.js','assets/js/cuentas-ledger.js','sw.js'].map(p=>fetchText(root+p+'?verify='+Date.now())));
     assert(publicHtml.includes('OGPFinanceClient.latest()')&&publicHtml.includes('id="tab-actividad"')&&publicHtml.includes('id="revision-history"'));
     assert(adminHtml.includes('id="panel-finance"')&&adminHtml.includes('finance-admin.js?v=4'));
+    const recovery=await fetchText(root+'admin/password-recovery.js?verify='+Date.now());assert(adminHtml.includes('id="forgot-password"')&&adminHtml.includes('id="recovery-change"')&&recovery.includes('PASSWORD_RECOVERY')&&recovery.includes('resetPasswordForEmail'));
     assert(comm.includes('id="transparency-frame"')&&comm.includes('id="copy-clabe" type="button" disabled'));
     assert(client.includes('request_id')&&client.includes('ogp_finance_revisions'));
     assert(admin.includes('finance-publish'));assert(model.includes('case \'reembolso\''));assert(worker.includes('finance-v4'));

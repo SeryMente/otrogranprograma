@@ -100,6 +100,7 @@ jobs:
           node --check assets/js/cuentas-ledger-client.js
           node --check admin/finance-admin.js
           node --check admin/admin.js
+          node --check admin/password-recovery.js
           node --test scripts/test_cuentas_plan.cjs scripts/test_cuentas_ledger.cjs
       - name: Contrato narrativo inmutable
         run: |

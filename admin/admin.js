@@ -1,5 +1,7 @@
 (function(){
   "use strict";
+  // Recovery uses an isolated client and never enters the administrative dashboard.
+  if(window.OGPPasswordRecovery?.start())return;
   const cfg=window.OGP_BACKEND_CONFIG||{};
   const ready=Boolean(cfg.supabaseUrl&&cfg.supabasePublishableKey&&window.supabase);
   const authView=document.getElementById("auth-view"),dash=document.getElementById("dashboard-view");

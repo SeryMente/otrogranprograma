@@ -18,3 +18,15 @@
 .finance-card :focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 @media(max-width:700px){.finance-grid,.finance-fields{grid-template-columns:minmax(0,1fr)}.finance-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-card{padding:14px}.finance-actions>*{max-width:100%}}
 @media(max-width:330px){.finance-summary{grid-template-columns:minmax(0,1fr)}.finance-actions>*{width:100%}}
+
+/* Recovery UI shares the login visual system. */
+.recovery-card{width:min(490px,100%);overflow-wrap:anywhere}.recovery-card h1{font-size:clamp(28px,5vw,39px)}
+.recovery-link,.security-note a{color:var(--cyan);text-underline-offset:3px;font-size:.9rem}
+.recovery-message{min-height:1.5em;margin:14px 0;color:var(--muted);line-height:1.6}
+.recovery-message[data-tone=ok]{color:#dff39c}.recovery-message[data-tone=error]{color:#ffc0bb}
+.recovery-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.recovery-actions a{text-align:center;text-decoration:none;flex:1;min-width:0;line-height:1.4}
+.recovery-card .recovery-help{font-size:.85rem;margin:0}
+.recovery-card .security-note{margin:0}.recovery-card button:disabled{opacity:.6;cursor:not-allowed}
+.recovery-card :focus-visible,.recovery-link:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+@media(max-width:400px){.recovery-card{padding:22px;margin-top:4vh}.recovery-actions{flex-direction:column}}
