@@ -13,7 +13,7 @@ for(const [width,height] of sizes){
     try{
       const page=await ctx.newPage();
       await page.goto(url,{waitUntil:'domcontentloaded'});await settle(page);
-      const home=await page.evaluate(()=>({sheet:document.querySelector('.sheet').getBoundingClientRect().width,hero:document.querySelector('.ogp-hero').getBoundingClientRect().width}));
+      const home=await page.evaluate(()=>({sheet:document.querySelector('.sheet').getBoundingClientRect().width,hero:document.querySelector('.ogp-hero').getBoundingClientRect().width,portrait:document.querySelector('.ogp-author-portrait').getBoundingClientRect().width,portraitHeight:document.querySelector('.ogp-author-portrait').getBoundingClientRect().height,card:document.querySelector('.ogp-author-card').getBoundingClientRect().width}));
       await page.goto(url+'comunicacion/',{waitUntil:'domcontentloaded'});await settle(page);
       const m=await page.evaluate(()=>{
         const w=document.documentElement.clientWidth;
@@ -21,14 +21,18 @@ for(const [width,height] of sizes){
         const nodes=[...document.querySelectorAll(selectors)].filter(e=>e.getClientRects().length);
         const overflow=nodes.filter(e=>{const r=e.getBoundingClientRect();return r.left< -1||r.right>w+1||e.scrollWidth>e.clientWidth+2}).map(e=>e.className||e.tagName);
         const tap=[...document.querySelectorAll('.faq-block summary,.feedback-button')].map(e=>e.getBoundingClientRect().height);
-        return {sheet:document.querySelector('.sheet').getBoundingClientRect().width,hero:document.querySelector('.ogp-hero').getBoundingClientRect().width,scroll:document.documentElement.scrollWidth-w,overflow,minTap:Math.min(...tap)};
+        return {sheet:document.querySelector('.sheet').getBoundingClientRect().width,hero:document.querySelector('.ogp-hero').getBoundingClientRect().width,portrait:document.querySelector('.ogp-author-portrait').getBoundingClientRect().width,portraitHeight:document.querySelector('.ogp-author-portrait').getBoundingClientRect().height,card:document.querySelector('.ogp-author-card').getBoundingClientRect().width,scroll:document.documentElement.scrollWidth-w,overflow,minTap:Math.min(...tap)};
       });
       expect(Math.abs(m.sheet-home.sheet),'editorial width').toBeLessThanOrEqual(2);
       expect(Math.abs(m.hero-home.hero),'header width').toBeLessThanOrEqual(2);
+      expect(Math.abs(m.portrait-Math.min(home.portrait,m.card)),'portrait width versus original (bounded by available space)').toBeLessThanOrEqual(2);
+      expect(Math.abs(m.portraitHeight-m.portrait*1.25),'portrait aspect ratio 4:5').toBeLessThanOrEqual(2);
+      await expect(page.locator('.ogp-author-portrait img')).toHaveAttribute('width','720');
+      await expect(page.locator('.ogp-author-portrait img')).toHaveAttribute('height','900');
       expect(m.scroll,'page horizontal overflow').toBeLessThanOrEqual(1);
       expect(m.overflow,'visible elements clipped or out of viewport').toEqual([]);
       expect(m.minTap).toBeGreaterThanOrEqual(43.9);
-      await expect(page.locator('h1')).toHaveText('Una manera propia de vivir');
+      await expect(page.locator('h1')).toHaveText('La normalidad de lo atípico');
       const q=page.locator('.faq-block details').nth(1);
       await expect(page.locator('.faq-block details')).toHaveCount(7);
       await q.locator('summary').click();
