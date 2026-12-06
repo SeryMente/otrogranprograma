@@ -71,7 +71,8 @@
     "necesidad_id": null,
     "medio": null,
     "evidencia": null,
-    "condiciones": null
+    "condiciones": null,
+    "fin_efectivo": null
   },
   "conciliacion": {
     "estado": "pendiente",
@@ -82,5 +83,6 @@
     "esperado_banco": null,
     "movimientos": null,
     "evidencia": null
-  }
+  },
+  "devoluciones": []
 }
