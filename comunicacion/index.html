@@ -65,6 +65,10 @@ body{background:#eef2f8;color:#17243b}
 .communication .comment-list{list-style:none;padding:0;margin:12px 0}
 .communication .comment-list li{padding:13px 0;border-top:1px solid #dbe2ed;overflow-wrap:anywhere}
 .communication .comment-list p{white-space:pre-wrap;margin:6px 0 0}
+.communication .transparency-details{margin:12px 0;min-width:0;max-width:100%;border:1px solid #dbe2ed;border-radius:5px;background:#fff}
+.communication .transparency-details>summary{min-height:44px;padding:12px 14px;cursor:pointer;font-weight:650;overflow-wrap:anywhere}
+.communication .transparency-frame{display:block;width:100%;height:1500px;max-width:100%;border:0;border-top:1px solid #dbe2ed;background:white}
+.communication .transparency-link{display:inline-flex;min-height:44px;align-items:center;overflow-wrap:anywhere}
 .communication .comment-reply{margin:12px 0 0;padding:10px 12px;border-left:3px solid #8394b0;background:#f3f6fa;overflow-wrap:anywhere}
 .communication .comment-meta{font-size:.85rem;color:#53627b}
 @media(max-width:320px){.communication .contribution{padding:12px}.communication .bank-code{letter-spacing:0;font-size:.9rem}}
@@ -105,7 +109,17 @@ body{background:#eef2f8;color:#17243b}
 <p><strong>Banorte · CLABE interbancaria</strong><code id="clabe" class="bank-code">072164011486478766</code></p>
 <button class="feedback-button" id="copy-clabe" type="button">Copiar CLABE</button>
 <p id="bank-status" class="comment-status" role="status" aria-live="polite"></p>
-<p class="feedback-note">Antes de transferir, confirma que el titular de la cuenta corresponde al destinatario. La titularidad bancaria está pendiente de acreditación. No se ofrece recibo deducible. <a href="../transparencia.html">Cuentas Claras</a>.</p>
+<p class="feedback-note">Antes de transferir, confirma que el titular de la cuenta corresponde al destinatario. La titularidad bancaria está pendiente de acreditación. No se ofrece recibo deducible. <a href="#transparencia">Consulta Cuentas Claras</a>.</p>
+</section>
+<section id="transparencia" class="feedback-block" aria-labelledby="transparencia-title">
+<h2 id="transparencia-title">Cuentas Claras · Transparencia</h2>
+<p>Consulta el libro público de ingresos, gastos y comprobaciones de Otro Gran Programa. Los movimientos y sus destinos se muestran según la fuente publicada.</p>
+<p class="feedback-note">El flujo específico de recaudación en efectivo, aportaciones para alimentación y reportes de sesiones de trabajo está en preparación. Todavía no se ha declarado su corte inaugural. Las necesidades anteriores del libro conservan su alcance.</p>
+<details class="transparency-details" id="transparency-details">
+<summary>Consultar el libro público aquí</summary>
+<iframe class="transparency-frame" id="transparency-frame" src="../transparencia.html" loading="lazy" title="Cuentas Claras: libro público de ingresos, gastos y comprobaciones"></iframe>
+</details>
+<a class="transparency-link" href="../transparencia.html">Abrir Cuentas Claras a pantalla completa</a>
 </section>
 <section class="faq-block" id="preguntas" aria-labelledby="faq-title">
 <h2 id="faq-title">Preguntas frecuentes</h2>
@@ -141,5 +155,11 @@ body{background:#eef2f8;color:#17243b}
 </main>
 <script src="../assets/js/backend-config.js"></script>
 <script src="../assets/js/communication-comments.js?v=2"></script>
+<script>
+window.addEventListener("message",function(e){
+  const frame=document.getElementById("transparency-frame");
+  if(frame&&e.origin===location.origin&&e.source===frame.contentWindow&&e.data?.type==="ogp-finance-height"&&Number.isFinite(e.data.height)&&e.data.height>0&&e.data.height<30000)frame.style.height=Math.ceil(e.data.height)+"px";
+});
+</script>
 </body>
 </html>
