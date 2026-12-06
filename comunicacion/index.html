@@ -65,7 +65,11 @@ body{background:#eef2f8;color:#17243b}
 .communication .comment-list{list-style:none;padding:0;margin:12px 0}
 .communication .comment-list li{padding:13px 0;border-top:1px solid #dbe2ed;overflow-wrap:anywhere}
 .communication .comment-list p{white-space:pre-wrap;margin:6px 0 0}
-.communication .transparency-details{margin:12px 0;min-width:0;max-width:100%;border:1px solid #dbe2ed;border-radius:5px;background:#fff}
+.independent-role{margin-top:10px!important;line-height:1.45;overflow-wrap:anywhere}
+.independent-role strong{display:block;color:#19334e;font-size:1rem}.independent-role span{display:block;font-size:.8rem;color:#53627b}
+.communication .transparency-details{margin:14px 0;min-width:0;max-width:100%;border:1px solid #dbe2ed;border-radius:10px;background:#f7f8f5;overflow:hidden}
+.communication .transparency-details>summary{background:#f0f4f8;color:#19334e}
+.communication .transparency-details[open]>summary{border-bottom:1px solid #dbe2ed}
 .communication .transparency-details>summary{min-height:44px;padding:12px 14px;cursor:pointer;font-weight:650;overflow-wrap:anywhere}
 .communication .transparency-frame{display:block;width:100%;height:1500px;max-width:100%;border:0;border-top:1px solid #dbe2ed;background:white}
 .communication .transparency-link{display:inline-flex;min-height:44px;align-items:center;overflow-wrap:anywhere}
@@ -86,6 +90,7 @@ body{background:#eef2f8;color:#17243b}
 <p class="ogp-author-lema">Patria pendiente, lo que deviene aún.</p>
 <div class="ogp-author-meta">
 <p class="ogp-author-role">Desarrollador independiente <span aria-hidden="true">·</span> Intérprete médico / traductor español–inglés</p>
+<p class="ogp-author-role independent-role"><strong>Servidor público freelancer</strong><span>Iniciativa ciudadana independiente, sin cargo ni representación gubernamental.</span></p>
 <p class="ogp-author-study">Ingeniería de Seguridad de la Información · Universidad Autónoma de Guadalajara · Matrícula 5125461</p>
 <div class="ogp-author-contacts">
 <a href="mailto:the.willfreeman@gmail.com">the.willfreeman@gmail.com</a>
@@ -101,11 +106,11 @@ body{background:#eef2f8;color:#17243b}
 <h1>La normalidad de lo atípico</h1>
 </header>
 <article class="copy pad" aria-label="Comunicación personal">
-<p>Si has llegado hasta aquí, probablemente nos hemos encontrado en la calle. He elegido pedir contribuciones —a las que llamo limosna— como una manera de sostenerme en mis circunstancias actuales. Comprendo que esta decisión pueda suscitar preguntas y considero importante poder responderlas.</p>
+<p>Si has llegado hasta aquí, probablemente nos hemos encontrado en la calle. Durante una etapa pedí limosna para sostenerme. Ahora que cuento con este instrumento de comunicación, solicito aportaciones voluntarias para sostener mi trabajo y el desarrollo de una iniciativa independiente de servicio a la comunidad. Comprendo que esta decisión pueda suscitar preguntas y considero importante poder responderlas.</p>
 <p>Me encuentro en un proceso de recuperación de carácter atípico. Estoy aprendiendo a vivir respetando mi propia individualidad, tanto en lo teórico como en la práctica. Este instrumento es un primer paso para comunicar lo que estoy haciendo y abrir un diálogo con quienes tengan interés en comprenderlo, cuestionarlo o aportar algo a su desarrollo.</p>
 <section id="aportar" class="contribution" aria-labelledby="aportar-title">
 <h2 id="aportar-title">Aportaciones voluntarias</h2>
-<p>Las nuevas contribuciones se destinarán al sostenimiento personal —alimentación y acceso al cibercafé— y, cuando se establezca una meta concreta, a su adquisición. Estos recursos me permiten dedicar tiempo al desarrollo de Khora y Otro Gran Programa. Toda aportación es voluntaria.</p>
+<p>Las aportaciones voluntarias se destinarán al sostenimiento que permite mi trabajo —alimentación, transporte, salud y acceso al cibercafé— y a las metas de adquisición que se publiquen. Así puedo dedicar tiempo al desarrollo de Khora y Otro Gran Programa. No es necesario contribuir para conocer el proyecto o participar en la conversación.</p>
 <p><strong>Banorte · CLABE interbancaria</strong><code id="clabe" class="bank-code">072164011486478766</code></p>
 <button class="feedback-button" id="copy-clabe" type="button">Copiar CLABE</button>
 <p id="bank-status" class="comment-status" role="status" aria-live="polite"></p>
@@ -114,7 +119,7 @@ body{background:#eef2f8;color:#17243b}
 <section id="transparencia" class="feedback-block" aria-labelledby="transparencia-title">
 <h2 id="transparencia-title">Cuentas Claras · Transparencia</h2>
 <p>Consulta el libro público de ingresos, gastos y comprobaciones de Otro Gran Programa. Los movimientos y sus destinos se muestran según la fuente publicada.</p>
-<p class="feedback-note">El panorama distingue la meta de adquisición y los gastos recurrentes. La recaudación en efectivo, los gastos y las reservas se mostrarán conforme se registren. Todavía no se ha declarado su corte inaugural. Los reportes de sesiones de trabajo están en preparación.</p>
+<p class="feedback-note">Consulta la meta de adquisición, los gastos de sostenimiento y el destino de las aportaciones. Todavía no se ha declarado su corte inaugural. Los reportes de sesiones de trabajo están en preparación.</p>
 <details class="transparency-details" id="transparency-details">
 <summary>Consultar el libro público aquí</summary>
 <iframe class="transparency-frame" id="transparency-frame" src="../transparencia.html" loading="lazy" title="Cuentas Claras: libro público de ingresos, gastos y comprobaciones"></iframe>
@@ -124,7 +129,7 @@ body{background:#eef2f8;color:#17243b}
 <section class="faq-block" id="preguntas" aria-labelledby="faq-title">
 <h2 id="faq-title">Preguntas frecuentes</h2>
 <details open><summary>¿Por qué pide dinero en la calle?</summary><p>He elegido temporalmente esta actividad como una manera de sostenerme mientras desarrollo una solución a determinados problemas de mi vida. Comprendo que mi decisión pueda suscitar preguntas.</p></details>
-<details><summary>¿Por qué no se pone a trabajar?</summary><p>Tengo un oficio y sé trabajar. Soy intérprete y desarrollador independiente. Pedir limosna es una decisión que he tomado en mis circunstancias actuales, no una renuncia al trabajo.</p></details>
+<details><summary>¿Por qué no se pone a trabajar?</summary><p>Tengo un oficio y sé trabajar. Soy intérprete y desarrollador independiente. La solicitud de aportaciones es una manera de sostener mi trabajo independiente, no una renuncia al trabajo.</p></details>
 <details><summary>¿Qué tiene que ver esto con la neurodiversidad?</summary><p>Soy una persona neurodivergente. Estoy aprendiendo a reconocer las implicaciones prácticas de mi individualidad y a vivir de manera congruente con ella.</p></details>
 <details><summary>¿Qué está tratando de resolver?</summary><p>Estoy construyendo una manera de vivir sustentada en el respeto activo de mi propia individualidad. Es un problema que requiere tanto comprensión teórica como práctica cotidiana.</p></details>
 <details><summary>¿Por qué tiene un código QR?</summary><p>Porque explicar adecuadamente mi situación en una conversación breve resulta difícil. Este instrumento me permite hacerlo de manera gradual y recibir retroalimentación.</p></details>

@@ -20,6 +20,20 @@
       "costo_centavos": null
     },
     {
+      "id": "transporte",
+      "titulo": "Transporte",
+      "tipo": "recurrente",
+      "estado": "activa",
+      "costo_centavos": null
+    },
+    {
+      "id": "salud",
+      "titulo": "Salud",
+      "tipo": "recurrente",
+      "estado": "activa",
+      "costo_centavos": null
+    },
+    {
       "id": "medicamentos",
       "titulo": "Medicamentos (si se incorpora)",
       "tipo": "recurrente",

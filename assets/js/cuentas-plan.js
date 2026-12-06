@@ -31,8 +31,13 @@
       if(!r||typeof r.id!=='string'||!r.id.trim()||ids.has(r.id)||!integer(r.monto_centavos)||!r.monto_centavos)fail('Movimiento inválido');
       ids.add(r.id);m.set(r.id,r);
     }
-    const isAlms=r=>r.origen_tipo==='limosna'&&r.medio==='efectivo';
-    for(const i of d.ingresos)if(i.origen_tipo==='limosna'&&(!isAlms(i)||!inicio||i.fecha<inicio))fail('Limosna sin medio o periodo válido');
+    const isLegacyCash=r=>r.origen_tipo==='limosna'&&r.medio==='efectivo';
+    const isNewCash=r=>r.origen_tipo==='aportacion'&&r.medio==='efectivo';
+    const isAlms=r=>isLegacyCash(r)||isNewCash(r);
+    for(const i of d.ingresos){
+      if(i.origen_tipo==='limosna'&&(!isLegacyCash(i)||!inicio||i.fecha<inicio))fail('Ayuda en efectivo sin medio o periodo válido');
+      if(i.origen_tipo==='aportacion'&&(!['efectivo','transferencia'].includes(i.medio)||!inicio||i.fecha<inicio))fail('Aportación sin medio o periodo válido');
+    }
     const used=new Map(),byExpense=new Map(),spentAlms=new Map(),reserved=new Map(),reservedAlms=new Map(),pairs=new Set();
     let otherAlms=0,goalSpentAlms=0,recurringSpentAlms=0;
     for(const a of d.asignaciones){
@@ -72,7 +77,7 @@
     return {inicio,current:current?describe(current):null,recurring:d.necesidades.filter(n=>n.tipo==='recurrente'&&n.estado==='activa').map(describe),
       queue:queue.map(describe),unsequenced:punctual.filter(n=>n.orden===null).map(describe),
       plannedRecurring:d.necesidades.filter(n=>n.tipo==='recurrente'&&n.estado!=='activa').map(describe),
-      alms,recurringSpentAlms,goalSpentAlms,almsReserved,otherAlms,unallocatedAlms:alms-almsAssigned};
+      alms,legacyCash:sumRows(d.ingresos.filter(isLegacyCash)),newCash:sumRows(d.ingresos.filter(isNewCash)),recurringSpentAlms,goalSpentAlms,almsReserved,otherAlms,unallocatedAlms:alms-almsAssigned};
   }
   return {derive,stateLabels};
 });

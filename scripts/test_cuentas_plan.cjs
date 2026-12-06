@@ -21,3 +21,13 @@ test('overassignment and global reserve overflow are rejected',()=>{let d=fixtur
 test('unassigned receipts do not inflate target or infer source',()=>{const d=fixture();d.asignaciones=[];d.reservas_meta=[];const x=derive(d);assert.equal(x.current.accumulated,0);assert.equal(x.recurringSpentAlms,0);assert.equal(x.unallocatedAlms,8000);});
 test('unknown price, missing sequence and invalid sequence',()=>{const d=fixture();d.necesidades.find(n=>n.id==='objetivo-qa').costo_centavos=null;assert.equal(derive(d).current.missing,null);d.necesidades.find(n=>n.id==='impresora').orden=1;assert.throws(()=>derive(d),/Secuencia/);});
 test('alms without declared period are rejected',()=>{const d=fixture();d.periodo_recaudacion.inicio=null;assert.throws(()=>derive(d),/periodo/);});
+
+test('new cash contributions are included, legacy classification remains distinguishable, transfers are not cash',()=>{
+  const d=fixture();d.ingresos.push({id:'new-cash',fecha:'2026-12-06',origen_tipo:'aportacion',medio:'efectivo',monto_centavos:1200},{id:'new-bank',fecha:'2026-12-06',origen_tipo:'aportacion',medio:'transferencia',monto_centavos:3000});
+  const before=JSON.stringify(d);const x=derive(d);assert.equal(x.alms,9200);assert.equal(x.legacyCash,8000);assert.equal(x.newCash,1200);assert.equal(x.unallocatedAlms,2200);assert.equal(JSON.stringify(d),before);
+});
+test('new contributions require valid medium and declared period',()=>{
+  const d=fixture();d.ingresos[0].origen_tipo='aportacion';d.ingresos[0].medio='otro';
+  assert.throws(()=>derive(d),/Aportación sin medio/);d.ingresos[0].medio='efectivo';d.periodo_recaudacion.inicio=null;
+  assert.throws(()=>derive(d),/periodo/);
+});
