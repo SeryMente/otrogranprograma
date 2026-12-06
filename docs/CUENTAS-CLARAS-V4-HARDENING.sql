@@ -168,6 +168,6 @@ begin
     select 1 from m where (select coalesce(sum(amount),0) from net where origen_tipo='igualacion')>least((m.x->>'comprometido_centavos')::bigint,(select coalesce(sum(amount),0) from net where origen_tipo='aportacion' and fecha between m.x->>'inicio' and least(m.x->>'cierre',coalesce(m.x->>'fin_efectivo',m.x->>'cierre')) and (m.x->>'medio'='todos' or medio=m.x->>'medio') and (m.x->>'necesidad_id' is null or necesidad_id=m.x->>'necesidad_id')))
   ) then raise exception 'Nuevo ingreso del aliado supera el importe devengado'; end if;
   return new;
-end $;
+end $$;
 
 commit;
