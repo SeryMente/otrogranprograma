@@ -59,7 +59,7 @@
     "comprometido_centavos": null,
     "recibido_centavos": null
   },
-  "nota": "Sin movimientos publicados. El nuevo periodo de recaudación está pendiente de inicio. Totales del libro, no saldo bancario.",
+  "nota": "Archivo histórico v3, no fuente vigente. La consulta actual se realiza en transparencia.html mediante el libro de revisiones publicado.",
   "version": 3,
   "responsable": "Víctor Hugo Torres Méndez",
   "conciliacion": {

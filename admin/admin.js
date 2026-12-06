@@ -5,26 +5,26 @@
   const authView=document.getElementById("auth-view"),dash=document.getElementById("dashboard-view");
   const form=document.getElementById("login-form"),msg=document.getElementById("login-message");
   const identity=document.getElementById("identity"),status=document.getElementById("system-status");
-  let client=null,profile=null,currentUser=null;
+  let client=null,profile=null,currentUser=null,finance=null,authEpoch=0;
 
   function setStatus(text,tone){status.textContent=text;status.dataset.tone=tone||"neutral";}
   function number(v){return new Intl.NumberFormat("es-MX").format(Number(v||0));}
   function esc(v){return String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");}
-  function showAuth(){authView.classList.remove("hidden");dash.classList.add("hidden");document.getElementById("moderation-list").replaceChildren();profile=null;currentUser=null;}
+  function showAuth(){if(finance){finance.dispose();finance=null;}document.getElementById("finance-admin").replaceChildren();authView.classList.remove("hidden");dash.classList.add("hidden");document.getElementById("moderation-list").replaceChildren();profile=null;currentUser=null;}
   function showDash(){authView.classList.add("hidden");dash.classList.remove("hidden");identity.textContent=currentUser?.email||"";}
 
-  async function loadProfile(userId){
+  async function loadProfile(userId,epoch=authEpoch){
     const r=await client.from("app_profiles").select("user_id,email,display_name,role,created_at,updated_at").eq("user_id",userId).maybeSingle();
-    if(r.error)throw r.error; profile=r.data; return profile;
+    if(r.error)throw r.error;if(epoch!==authEpoch)return null; profile=r.data; return profile;
   }
   function requireAdmin(){if(!profile||profile.role!=="admin")throw new Error("not_admin");}
 
-  async function claimFirstAdmin(user){
+  async function claimFirstAdmin(user,epoch=authEpoch){
     if(!user?.email || user.email.toLowerCase()!=="the.willfreeman@gmail.com") return null;
     try{
       const r=await client.functions.invoke("ogp-admin-claim");
       if(!r.error && r.data?.promoted){
-        await loadProfile(user.id);
+        await loadProfile(user.id,epoch);
         return r.data;
       }
       return null;
@@ -38,9 +38,11 @@
       document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
       document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
       b.classList.add("active"); document.getElementById("panel-"+b.dataset.panel).classList.add("active");
-      if(b.dataset.panel==="comments")loadComments().catch(e=>setStatus(e.message,"error"));
+      if(b.dataset.panel==="comments")loadComments().catch(e=>setStatus(e.message,"error"));if(b.dataset.panel==="finance")openFinance();
     }));
   }
+
+  function openFinance(){requireAdmin();if(!finance)finance=window.OGPFinanceAdmin.mount(document.getElementById('finance-admin'),client);}
 
   async function loadOverview(){
     requireAdmin();
@@ -136,19 +138,25 @@
         const option=document.createElement("option");option.value=value;option.textContent=title;state.append(option);
       }
       state.value=row.status;
+      const categoryLabel=document.createElement("label");categoryLabel.textContent="Criterio de revisión";
+      const category=document.createElement("select");category.setAttribute("aria-label","Criterio de revisión");category.required=true;
+      for(const [value,title] of [["","Selecciona un criterio"],["pregunta","Pregunta o propuesta"],["discrepancia","Discrepancia legítima"],["hecho","Afirmación de hecho revisada"],["interpretacion","Interpretación u opinión"],["privacidad","Protección de datos privados"],["abuso","Abuso concreto"],["spam","Spam"],["suplantacion","Suplantación"],["verificacion_pendiente","Verificación pendiente"]]){const o=document.createElement("option");o.value=value;o.textContent=title;category.append(o);}categoryLabel.append(category);
+      const whyLabel=document.createElement("label");whyLabel.textContent="Motivo interno (no se publica)";
+      const why=document.createElement("textarea");why.maxLength=600;why.required=true;whyLabel.append(why);
+      const reviewLabel=document.createElement("label"),review=document.createElement("input");review.type="checkbox";reviewLabel.append(review,document.createTextNode(" Revisé el texto y su contexto; distinguí hechos de interpretación, respeté la discrepancia y la privacidad. No juzgué el valor moral de la persona."));
       const button=document.createElement("button");button.className="primary";button.textContent="Guardar moderación";
       button.addEventListener("click",async()=>{
-        button.disabled=true;const msg=document.getElementById("moderation-status");
+        const msg=document.getElementById("moderation-status");if(!review.checked||!category.value||why.value.trim().length<5){msg.textContent="Selecciona criterio, documenta el motivo y confirma la revisión humana.";return;}button.disabled=true;
         try{
           requireAdmin();
-          const r=await client.from("ogp_communication_comments").update({status:state.value,reply:reply.value.trim()||null}).eq("id",row.id).eq("status",row.status).select("id").single();
+          const r=await client.rpc("ogp_moderate_comment",{p_id:row.id,p_expected_status:row.status,p_expected_reply:row.reply??null,p_status:state.value,p_reply:reply.value.trim()||null,p_category:category.value,p_reason:why.value.trim(),p_reviewed:review.checked});
           if(r.error)throw r.error;
-          msg.textContent="Moderación guardada.";
+          if(r.data!==row.id)throw Error("Revisión no confirmada");msg.textContent="Moderación y criterio registrados.";
           await loadComments();
-        }catch(e){msg.textContent="No se confirmó el cambio. Conservamos la respuesta; actualiza si otro administrador modificó el registro.";}
+        }catch(e){msg.textContent="No se confirmó el cambio. "+(e.message||"Vuelve a consultar.");}
         finally{button.disabled=false;}
       });
-      card.append(name,date,body,label,state,button);list.append(card);
+      card.append(name,date,body,label,state,categoryLabel,whyLabel,reviewLabel,button);list.append(card);
     }
     if(!list.childElementCount){const p=document.createElement("p");p.textContent="No hay comentarios en este estado.";list.append(p);}
   }
@@ -167,21 +175,29 @@
     catch(e){console.error(e);setStatus("Error de backend: "+(e.message||e),"error");}
   }
 
-  async function authenticate(user){
-    currentUser=user; await loadProfile(user.id);
-    if(profile?.role!=="admin"){
-      await claimFirstAdmin(user);
-      await loadProfile(user.id);
-    }
+  async function authenticate(user,epoch){
+    await loadProfile(user.id,epoch);if(epoch!==authEpoch)return;
+    currentUser=user;
+    if(profile?.role!=="admin"){await claimFirstAdmin(user,epoch);if(epoch!==authEpoch)return;await loadProfile(user.id,epoch);}
+    if(epoch!==authEpoch)return;
     if(profile?.role!=="admin"){showAuth();msg.textContent="La cuenta está autenticada, pero no tiene rol admin.";return;}
-    showDash(); bindTabs(); await refreshAll();
+    showDash();bindTabs();
+    if(document.getElementById("panel-finance").classList.contains("active"))openFinance();
+    await refreshAll();
   }
-
+  function scheduleAuth(session,event){
+    if(event==="TOKEN_REFRESHED"&&session?.user?.id===currentUser?.id&&profile?.role==="admin")return;
+    const epoch=++authEpoch;
+    if(!session?.user){showAuth();return;}
+    // Never await Supabase API calls within its auth-state callback.
+    setTimeout(()=>{if(epoch!==authEpoch)return;authenticate(session.user,epoch).catch(e=>{if(epoch!==authEpoch)return;console.error(e);showAuth();msg.textContent="No se pudo verificar el acceso administrativo.";});},0);
+  }
   async function boot(){
-    if(!ready){setStatus("Backend no configurado.","error");msg.textContent="Configura assets/js/backend-config.js con la URL y publishable key públicas de Supabase.";return;}
+    if(!ready){setStatus("Backend no configurado.","error");msg.textContent="Configura la URL y clave publicable de Supabase.";return;}
+    if(client)return;
     client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-    client.auth.onAuthStateChange(async(_event,session)=>{if(!session?.user){showAuth();return;}try{await authenticate(session.user);}catch(e){console.error(e);showAuth();msg.textContent="No se pudo verificar el acceso administrativo.";}});
-    const r=await client.auth.getSession(); if(r.data.session?.user){try{await authenticate(r.data.session.user);}catch(e){console.error(e);showAuth();}}
+    client.auth.onAuthStateChange((event,session)=>scheduleAuth(session,event));
+    const epoch=authEpoch;const r=await client.auth.getSession();if(epoch===authEpoch&&r.data.session?.user)scheduleAuth(r.data.session,"INITIAL_SESSION");
   }
 
   form.addEventListener("submit",async e=>{e.preventDefault();msg.textContent="";if(!ready){msg.textContent="Backend no configurado.";return;}try{
@@ -190,7 +206,7 @@
     if(r.error)msg.textContent="No se pudo iniciar sesión. Verifica las credenciales.";
   }catch(err){console.error(err);msg.textContent="No se pudo iniciar sesión.";}});
 
-  document.getElementById("signout").addEventListener("click",async()=>{if(client)await client.auth.signOut();});
+  document.getElementById("signout").addEventListener("click",async()=>{if(client){const r=await client.auth.signOut();if(!r.error){authEpoch++;showAuth();}}});
   document.getElementById("refresh-overview").addEventListener("click",()=>loadOverview().catch(e=>setStatus(e.message,"error")));
   document.getElementById("refresh-traffic").addEventListener("click",()=>loadTraffic().catch(e=>setStatus(e.message,"error")));
   document.getElementById("refresh-events").addEventListener("click",()=>loadEvents().catch(e=>setStatus(e.message,"error")));
