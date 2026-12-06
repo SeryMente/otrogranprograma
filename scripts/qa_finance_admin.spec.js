@@ -22,3 +22,32 @@ test('owner capture, review, lost response, exact read-back, and public activity
  await page.locator('#finance-operation').selectOption('cerrar_sesion');await page.locator('#finance-fecha').fill('2026-12-06');await page.locator('#finance-minutos').fill('45');await page.locator('#finance-resultado').fill('QA resultado');await page.locator('#finance-siguiente').fill('QA siguiente');await publish(4);expect(writes).toBe(3);
  await page.goto('http://127.0.0.1:4173/transparencia.html');await expect(page.locator('#load-state')).toContainText('Libro consultado');await page.locator('#tab-actividad').click();await expect(page.locator('#activity-list')).toContainText('QA resultado');await expect(page.locator('#cuts-list')).toContainText('100.00');
 });
+
+// The SDK and all network writes are mocked. This exercises actual auth/tab code, not a real sign-in.
+test('admin authentication routing and documented human moderation',async({page})=>{
+ await page.route('**/supabase.co/**',r=>r.abort());
+ await page.route('**/supabase-js@*/**',r=>r.fulfill({contentType:'application/javascript',body:`
+ (function(){
+  const user={id:'qa-admin',email:'qa@example.invalid',app_metadata:{provider:'email'}};
+  const profile={user_id:user.id,email:user.email,role:'admin'};
+  const comment={id:'qa-comment',display_name:'QA',body:'<script>opinion QA</script>',reply:null,status:'pending',created_at:'2026-12-06T00:00:00Z'};
+  let auth;
+  window.__qaReview=[];
+  window.supabase={createClient(){return {
+    auth:{onAuthStateChange(cb){auth=cb;},async getSession(){return {data:{session:{user}}}},async signOut(){auth('SIGNED_OUT',null);return {error:null}}},
+    async rpc(name,p){if(name==='ogp_moderate_comment'){window.__qaReview.push(p);if(p.p_status==='rejected'&&p.p_category==='discrepancia')return {error:{message:'El desacuerdo no justifica rechazo'}};comment.status=p.p_status;comment.reply=p.p_reply;return {data:comment.id,error:null}}return {data:[],error:null}},
+    from(name){let filter;const q={select(){return q},eq(k,v){if(k==='status')filter=v;return q},order(){return q},limit(){return q},async maybeSingle(){return {data:profile,error:null}},then(resolve){return Promise.resolve({data:name==='ogp_communication_comments'?(comment.status===filter?[comment]:[]):[],error:null}).then(resolve)}};return q;},
+    functions:{async invoke(){return {data:null,error:null}}}
+  }}};})();
+ `}));
+ await page.goto('http://127.0.0.1:4173/admin/',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#dashboard-view')).toBeVisible();await page.locator('[data-panel="comments"]').click();
+ await expect(page.locator('.moderation-card')).toContainText('<script>opinion QA</script>');await expect(page.locator('.moderation-card script')).toHaveCount(0);
+ const card=page.locator('.moderation-card');await card.getByRole('button',{name:'Guardar moderación'}).click();await expect(page.locator('#moderation-status')).toContainText('confirma la revisión humana');
+ await card.getByLabel('Estado de moderación').selectOption('rejected');await card.getByLabel('Criterio de revisión').selectOption('discrepancia');await card.locator('textarea').nth(1).fill('Motivo QA sin valorar persona');await card.locator('input[type=checkbox]').check();
+ await card.getByRole('button',{name:'Guardar moderación'}).click();await expect(page.locator('#moderation-status')).toContainText('El desacuerdo no justifica rechazo');
+ await card.getByLabel('Estado de moderación').selectOption('approved');await card.locator('textarea').first().fill('Respuesta QA');
+ await card.getByRole('button',{name:'Guardar moderación'}).click();await expect(page.locator('#moderation-status')).toContainText('Moderación y criterio registrados');
+ const calls=await page.evaluate(()=>window.__qaReview);expect(calls).toHaveLength(2);expect(calls[1]).toMatchObject({p_expected_status:'pending',p_expected_reply:null,p_status:'approved',p_category:'discrepancia',p_reviewed:true,p_reply:'Respuesta QA'});
+ await page.locator('#signout').click();await expect(page.locator('#auth-view')).toBeVisible();await expect(page.locator('#dashboard-view')).toBeHidden();
+});

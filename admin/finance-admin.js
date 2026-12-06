@@ -167,7 +167,17 @@ function mount(container,client){
  async function read(){
    if(disposed||busy)return;busy=true;refresh.disabled=true;const t=++epoch;
    try{
-     if(draft&&attempted){const r=await C.request(draft.request_id);if(disposed||t!==epoch)return;if(r){if(r.revision!==draft.revision||r.reason!==draft.reason||C.stable(r.book)!==C.stable(draft.book))throw Error('La solicitud tiene una respuesta distinta. No se afirma guardado.');await finish(r);return;}attempted=false;clearPreview();lockForm(false);}
+     if(draft&&attempted){
+       const r=await C.request(draft.request_id);if(disposed||t!==epoch)return;
+       if(r){if(r.revision!==draft.revision||r.reason!==draft.reason||C.stable(r.book)!==C.stable(draft.book))throw Error('La solicitud tiene una respuesta distinta. No se afirma guardado.');await finish(r);return;}
+       const latest=await C.latest();if(disposed||t!==epoch)return;
+       if(latest.revision<draft.revision){setStatus('La solicitud aún no aparece. Se conserva íntegra; reintenta el mismo ID. No prepares otra operación.','error');return;}
+       // A different revision occupied the expected number. The old candidate can no longer commit.
+       const values=Object.fromEntries([...fields.querySelectorAll('[name]')].map(e=>[e.name,e.value])),why=reason.value,preferred=operation.value;
+       head=latest;plan=L.derive(latest.book);clearPreview();paintSummary();resetOps(preferred);
+       if(operation.value===preferred){for(const e of fields.querySelectorAll('[name]'))if(Object.hasOwn(values,e.name)&&(e.tagName!=='SELECT'||[...e.options].some(o=>o.value===values[e.name]))){e.value=values[e.name];if(e.name==='need_id')e.dispatchEvent(new Event('change'));}reason.value=why;}
+       setStatus('La revisión cambió y la solicitud anterior no se publicó. Revisa nuevamente todos los campos y prepara el cambio sobre el libro actualizado.','error');return;
+     }
      const current=await C.latest();if(disposed||t!==epoch)return;
      const prefer=operation.value;head=current;plan=L.derive(current.book);paintSummary();resetOps(prefer);setStatus('Libro vigente leído · revisión '+head.revision+'.','ok');
    }catch(e){setStatus('No se pudo confirmar el libro: '+(e.message||e),'error');if(!head)lockForm(true);}
