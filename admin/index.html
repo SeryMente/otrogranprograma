@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#08141f">
   <title>OGP · Administración</title>
   <link rel="stylesheet" href="admin.css">
@@ -19,8 +20,31 @@
         <label>Contraseña<input id="password" type="password" autocomplete="current-password" required></label>
         <button class="primary" type="submit">Entrar</button>
         <p id="login-message" class="message" role="alert"></p>
+        <a class="recovery-link" href="?recuperar=1" id="forgot-password">¿Olvidaste tu contraseña?</a>
       </form>
       <div class="security-note">Supabase Auth + RLS. La interfaz no sustituye la autorización del backend.<br><a href="./primer-acceso.html">Primer acceso: registrar contraseña</a></div>
+    </section>
+
+    <section id="recovery-view" class="auth-card recovery-card hidden" aria-labelledby="recovery-title">
+      <div class="eyebrow">OTRO GRAN PROGRAMA · ACCESO SEGURO</div>
+      <h1 id="recovery-title">Recuperar contraseña</h1>
+      <p id="recovery-intro" class="muted">Solicita un enlace de verificación al correo de tu cuenta.</p>
+      <form id="recovery-request" class="stack hidden">
+        <label>Correo electrónico<input id="recovery-email" type="email" autocomplete="email" required maxlength="254"></label>
+        <button id="recovery-send" class="primary" type="submit">Enviar enlace de recuperación</button>
+        <p class="security-note">Usa el correo registrado. El enlace es temporal y de un solo uso; no se envía ninguna contraseña.</p>
+      </form>
+      <form id="recovery-change" class="stack hidden">
+        <label>Nueva contraseña<input id="recovery-password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+        <label>Confirmar nueva contraseña<input id="recovery-confirm" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+        <p class="muted recovery-help">Al menos 12 caracteres. Usa una contraseña única. Puedes pegar una contraseña generada por tu gestor.</p>
+        <button id="recovery-save" class="primary" type="submit">Guardar nueva contraseña</button>
+      </form>
+      <p id="recovery-message" class="message recovery-message" role="status" aria-live="polite"></p>
+      <div class="recovery-actions">
+        <a href="?recuperar=1" id="recovery-new" class="ghost hidden">Solicitar otro enlace</a>
+        <a href="./" id="recovery-back" class="ghost">Volver al acceso</a>
+      </div>
     </section>
 
     <section id="dashboard-view" class="dashboard hidden">
@@ -99,6 +123,7 @@
   <script src="../assets/js/cuentas-ledger.js?v=4"></script>
   <script src="../assets/js/cuentas-ledger-client.js?v=4"></script>
   <script src="finance-admin.js?v=4"></script>
-  <script src="admin.js?v=4"></script>
+  <script src="password-recovery.js?v=1"></script>
+  <script src="admin.js?v=5"></script>
 </body>
 </html>

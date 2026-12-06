@@ -132,3 +132,9 @@ La primera cuenta prevista para la consola es **the.willfreeman@gmail.com**. Par
 El correo aparece fijado en la interfaz y la contraseña se captura únicamente mediante Supabase Auth con `auth.signUp`. OGP no almacena, transmite a su propio backend ni registra la contraseña.
 
 Tras el alta, si el proyecto exige confirmación de correo, el titular debe confirmar el mensaje recibido. En el primer inicio de sesión confirmado, `ogp-admin-claim` reclama automáticamente el primer rol `admin` con las restricciones descritas.
+
+## Recuperación de contraseña por correo
+
+Acceso: `/admin/?recuperar=1`. Usa la cuenta existente, no crea usuarios. La solicitud usa `resetPasswordForEmail` y el mismo destino de producción previamente previsto para la confirmación: `https://serymente.github.io/otrogranprograma/admin/`. En Supabase Auth, ese destino debe estar permitido y el correo de recuperación debe utilizar el enlace de confirmación nativo. El cliente de recuperación tiene almacenamiento en memoria aislado del de la administración; solo habilita el formulario con el evento PASSWORD_RECOVERY y la identidad verificada en servidor. Enlaces vencidos o inválidos no habilitan el formulario. La contraseña no se registra en OGP, se envía únicamente a Supabase por HTTPS. Tras guardarla se solicita cierre global de sesiones y nuevo inicio de sesión. Las respuestas de solicitud no confirman la existencia de una cuenta. La prueba de navegador usa dobles aislados; no cambia contraseñas reales.
+
+La entrega efectiva depende de la configuración de Auth y correo existente. Con el servicio SMTP predeterminado, únicamente se entregan correos a miembros autorizados y aplican límites de envío. No se contrata SMTP ni se relajan políticas sin autorización.

@@ -22,6 +22,7 @@
       <h1>Establecer contraseña</h1>
       <p class="muted">La cuenta administrativa usa Supabase Auth. La contraseña se envía directamente a Supabase y no se guarda en OGP.</p>
 
+      <p><a class="recovery-link" href="./?recuperar=1">¿Ya tienes una cuenta? Recuperar contraseña</a></p>
       <form id="setup-form" class="stack" autocomplete="on">
         <label>Correo
           <input id="email" type="email" value="the.willfreeman@gmail.com" readonly>
@@ -147,7 +148,7 @@
         if (error) {
           message.textContent =
             error.message.toLowerCase().includes("already") || error.status === 422
-              ? "La cuenta ya existe. Usa el acceso normal o el procedimiento de recuperación."
+              ? "La cuenta ya existe. Usa el enlace de recuperación de contraseña o el acceso normal."
               : "No fue posible registrar la cuenta: " + error.message;
           message.classList.add("error");
           submit.disabled = false;
