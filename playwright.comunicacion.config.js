@@ -1,0 +1,2 @@
+const {defineConfig}=require('@playwright/test');
+module.exports=defineConfig({testDir:'./scripts',testMatch:'qa_comunicacion_responsive.spec.js',timeout:45000,workers:2,reporter:'line',projects:[{name:'chromium',use:{browserName:'chromium'}},{name:'webkit',use:{browserName:'webkit'}},{name:'firefox',use:{browserName:'firefox'}}],webServer:{command:'python scripts/serve_static_range.py 4173',url:'http://127.0.0.1:4173/',timeout:10000,reuseExistingServer:false}});
