@@ -1,0 +1,50 @@
+{
+  "version": 3,
+  "actualizado": "2026-12-06",
+  "moneda": "MXN",
+  "ingresos": [],
+  "egresos": [],
+  "asignaciones": [],
+  "reservas_meta": [],
+  "periodo_recaudacion": {
+    "inicio": null
+  },
+  "necesidades": [
+    {
+      "id": "cibercafe",
+      "titulo": "Cibercafé",
+      "tipo": "recurrente",
+      "estado": "activa",
+      "costo_centavos": null
+    },
+    {
+      "id": "alimentacion",
+      "titulo": "Alimentación",
+      "tipo": "recurrente",
+      "estado": "activa",
+      "costo_centavos": null
+    },
+    {
+      "id": "medicamentos",
+      "titulo": "Medicamentos (si se incorpora)",
+      "tipo": "recurrente",
+      "estado": "prevista",
+      "costo_centavos": null
+    },
+    {
+      "id": "impresora",
+      "titulo": "Insumos de impresora para los volantes",
+      "tipo": "puntual",
+      "estado": "prevista",
+      "orden": null,
+      "costo_centavos": null
+    }
+  ],
+  "igualacion": {
+    "estado": "en_preparacion"
+  },
+  "conciliacion": {
+    "estado": "pendiente"
+  },
+  "correcciones": []
+}

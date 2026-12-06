@@ -1,7 +1,8 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {derive}=require('../assets/js/cuentas-plan.js');
-const empty=require('../libro-publico.json');
+const empty=require('./fixtures/cuentas-plan-empty.json');
+test('current public ledger satisfies the planning contract',()=>{assert.doesNotThrow(()=>derive(require('../libro-publico.json')));});
 const seed=()=>structuredClone(empty);
 function fixture(){
   const d=seed();d.periodo_recaudacion.inicio='2026-12-06';d.actualizado='2026-12-06';

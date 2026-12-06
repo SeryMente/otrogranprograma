@@ -1,8 +1,9 @@
 const {test,expect}=require('@playwright/test');
-const baseline=require('../libro-publico.json');
+const baseline=require('./fixtures/cuentas-plan-empty.json');
 const url='http://127.0.0.1:4173/transparencia.html';
 test('two-element panorama, queue, and no invented goal',async({page})=>{
   await page.setViewportSize({width:390,height:844});
+  await page.route('**/libro-publico.json?*',r=>r.fulfill({json:baseline}));
   await page.goto(url);
   await expect(page.locator('#load-state')).toContainText('Libro consultado');
   await expect(page.locator('#goal-card')).toContainText('Todavía no se ha secuenciado');
