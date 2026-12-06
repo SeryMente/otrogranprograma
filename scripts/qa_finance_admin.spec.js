@@ -4,6 +4,7 @@ test('owner capture, review, lost response, exact read-back, and public activity
  const rows=[envelope(fresh())];let writes=0;
  await page.route('**/rest/v1/ogp_finance_revisions?*',async route=>{
    const req=route.request(),u=new URL(req.url());
+   if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET,POST,OPTIONS','Access-Control-Allow-Headers':'*'}});
    if(req.method()==='POST'){const d=req.postDataJSON();writes++;rows.push({...d,published_at:'2026-12-06T00:00:00Z'});if(writes===1)return route.abort('failed');return route.fulfill({json:rows.at(-1)});}
    let r=[...rows].reverse();const id=u.searchParams.get('request_id'),rev=u.searchParams.get('revision');if(id?.startsWith('eq.'))r=r.filter(x=>x.request_id===id.slice(3));if(rev?.startsWith('eq.'))r=r.filter(x=>x.revision===Number(rev.slice(3)));return route.fulfill({json:r.slice(0,Number(u.searchParams.get('limit')||30))});
  });

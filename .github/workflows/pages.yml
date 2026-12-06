@@ -40,3 +40,6 @@ jobs:
       - name: Desplegar
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Verificación pública de Cuentas Claras
+        run: node scripts/check-finance-public.cjs
