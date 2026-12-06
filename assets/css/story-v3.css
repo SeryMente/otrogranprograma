@@ -1905,7 +1905,8 @@ html.mobile-nav-open .story-return-overlay{pointer-events:none;opacity:0}
   .ogp-author-portrait{width:270px}
 }
 @media(max-width:360px){
-  .ogp-author-portrait{width:250px}
+  .ogp-author-card{grid-template-columns:minmax(0,1fr);min-width:0}
+  .ogp-author-portrait{width:min(250px,100%);max-width:100%}
 }
 
 /* ===== v1.36.0 · mínimo absoluto práctico del borde ===== */

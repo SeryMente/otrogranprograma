@@ -25,7 +25,7 @@ for(const [width,height] of sizes){
       });
       expect(Math.abs(m.sheet-home.sheet),'editorial width').toBeLessThanOrEqual(2);
       expect(Math.abs(m.hero-home.hero),'header width').toBeLessThanOrEqual(2);
-      expect(Math.abs(m.portrait-Math.min(home.portrait,m.card)),'portrait width versus original (bounded by available space)').toBeLessThanOrEqual(2);
+      expect(Math.abs(m.portrait-Math.min(home.portrait,m.card)),`portrait width versus original (bounded by available space): home=${home.portrait}, card=${m.card}, actual=${m.portrait}`).toBeLessThanOrEqual(2);
       expect(Math.abs(m.portraitHeight-m.portrait*1.25),'portrait aspect ratio 4:5').toBeLessThanOrEqual(2);
       await expect(page.locator('.ogp-author-portrait img')).toHaveAttribute('width','720');
       await expect(page.locator('.ogp-author-portrait img')).toHaveAttribute('height','900');

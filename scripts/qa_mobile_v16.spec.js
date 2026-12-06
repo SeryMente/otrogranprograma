@@ -6,15 +6,17 @@ for(const [width,height] of sizes){
     await page.setViewportSize({width,height}); await page.goto(URL,{waitUntil:"domcontentloaded"});
     await expect(page.locator("#ogp-title")).toHaveText("Otro Gran Programa");
     await page.screenshot({path:"test-results/mobile-"+width+"x"+height+".png",fullPage:false});
-    const m=await page.evaluate(()=>{const d=document.documentElement,t=document.querySelector("#ogp-title"),a=document.querySelector(".ogp-author-portrait"),cs=getComputedStyle(t),r=t.getBoundingClientRect(),ar=a.getBoundingClientRect();return {overflow:d.scrollWidth-d.clientWidth,titleOverflow:t.scrollWidth-t.clientWidth,ws:cs.whiteSpace,lines:Math.round(r.height/parseFloat(cs.lineHeight)),ratio:ar.width/ar.height};});
-    expect(m.overflow).toBeLessThanOrEqual(1); expect(m.titleOverflow).toBeLessThanOrEqual(1); expect(m.ratio).toBeGreaterThan(0.5); expect(m.ratio).toBeLessThan(0.75);
-    if(width<=340){ expect(m.ws).toBe("normal"); expect(m.lines).toBeGreaterThanOrEqual(1); expect(m.lines).toBeLessThanOrEqual(2); } else { expect(m.ws).toBe("nowrap"); expect(m.lines).toBe(1); }
+    const m=await page.evaluate(()=>{const d=document.documentElement,t=document.querySelector("#ogp-title"),a=document.querySelector(".ogp-author-portrait"),cs=getComputedStyle(t),r=t.getBoundingClientRect(),ar=a.getBoundingClientRect();return {overflow:d.scrollWidth-d.clientWidth,titleOverflow:t.scrollWidth-t.clientWidth,ws:cs.whiteSpace,wrap:cs.textWrapStyle,lines:Math.round(r.height/parseFloat(cs.lineHeight)),ratio:ar.width/ar.height};});
+    expect(m.overflow).toBeLessThanOrEqual(1); expect(m.titleOverflow).toBeLessThanOrEqual(1); expect(m.ratio).toBeCloseTo(720/900,2);
+    await expect(page.locator('.ogp-author-portrait img')).toHaveAttribute('width','720'); await expect(page.locator('.ogp-author-portrait img')).toHaveAttribute('height','900');
+    // Current published composition: balanced two-line title at all seven viewports.
+    expect(m.ws).toBe("normal"); expect(m.wrap).toBe("balance"); expect(m.lines).toBe(2);
   });
 }
 test("mobile nav collapse + fullscreen focus",async({page})=>{
   await page.setViewportSize({width:390,height:844}); await page.goto(URL,{waitUntil:"domcontentloaded"});
   const trigger=page.locator("#mobile-nav-trigger"); await expect(trigger).toBeHidden(); await page.evaluate(()=>scrollTo(0,40)); await expect(trigger).toBeVisible(); await expect(page.locator(".topbar")).toHaveClass(/is-collapsed/); await trigger.click();
-  const overlay=page.locator("#mobile-nav-overlay"); await expect(overlay).toBeVisible(); await expect(overlay.locator("a")).toHaveCount(4); await expect(overlay.locator('a[href="blog/"]')).toHaveCount(1); await expect(overlay.locator(".mobile-nav-close")).toBeVisible(); await expect(page.locator("body")).toHaveClass(/mobile-nav-lock/); await expect(page.locator(".mobile-nav-close")).toBeFocused(); await page.locator(".mobile-nav-close").click(); await expect(overlay).toBeHidden(); await expect(trigger).toBeFocused();
+  const overlay=page.locator("#mobile-nav-overlay"); await expect(overlay).toBeVisible(); await expect(overlay.locator("a")).toHaveCount(5); expect(await overlay.locator("a").evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href")))).toEqual(["#proyectos","#cuentas","comunicacion/","blog/","#autor"]); await expect(overlay.locator('a[href="blog/"]')).toHaveCount(1); await expect(overlay.locator(".mobile-nav-close")).toBeVisible(); await expect(page.locator("body")).toHaveClass(/mobile-nav-lock/); await expect(page.locator(".mobile-nav-close")).toBeFocused(); await page.locator(".mobile-nav-close").click(); await expect(overlay).toBeHidden(); await expect(trigger).toBeFocused();
 });
 test("mobile rail uses canonical variable segment counts",async({page})=>{
   await page.setViewportSize({width:390,height:844}); await page.goto(URL,{waitUntil:"domcontentloaded"}); await page.locator("#relato-sonoro").evaluate(el=>el.scrollIntoView({block:"center"})); await expect(page.locator(".story-micro-rail")).toBeVisible(); await expect(page.locator(".story-micro-rail")).toHaveCSS("opacity","1"); await expect(page.locator(".story-micro-phase")).toHaveCount(5); await expect(page.locator(".story-micro-segment")).toHaveCount(49);

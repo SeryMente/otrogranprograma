@@ -56,7 +56,8 @@ jobs:
           grep -q 'story-micro-prev' assets/js/story-v3.js
           grep -q 'story-micro-next' assets/js/story-v3.js
           grep -q 'Desarrollador independiente' index.html
-          grep -q 'Intérprete médico / Traductor (español-inglés)' index.html
+          grep -Fq 'Intérprete médico / traductor español–inglés' index.html
+          grep -Fq 'Intérprete médico / traductor español–inglés' comunicacion/index.html
           grep -q 'Matrícula 5125461' index.html
           grep -q 'story-micro-rail' assets/js/story-v3.js
           grep -q 'story-micro-play' assets/js/story-v3.js
@@ -121,7 +122,7 @@ jobs:
         run: python3 scripts/qa_story_experience_49.py
 
   e2e_mobile:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: estaticos
     steps:
       - uses: actions/checkout@v4
