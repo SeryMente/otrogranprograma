@@ -49,6 +49,23 @@ body{background:#eef2f8;color:#17243b}
 @media(max-width:320px){.communication .mast,.communication .copy{padding-left:16px;padding-right:16px}.communication .mast h1{font-size:1.8rem}.communication .faq-block summary{padding:12px 10px}.communication .faq-block details p{padding:0 10px 12px}}
 .communication :is(input,textarea,select){width:100%;max-width:100%;min-width:0;font-size:16px}
 @media print{body{background:#fff}.communication{margin:0;border:0;box-shadow:none;max-width:none}.communication-brand,.communication .back,.communication .feedback-actions{display:none}.communication .mast,.communication .copy{padding:12px 0}}
+
+.communication .contribution{margin:22px 0;padding:16px;border:1px solid #c4cfe3;border-radius:5px;background:#f3f6fb;min-width:0}
+.communication .contribution h2{margin-top:0}
+.communication .bank-code{display:block;font:700 clamp(.9rem,3.6vw,1.3rem)/1.5 var(--mono);color:#17243b;letter-spacing:.02em;overflow-wrap:anywhere;user-select:all;margin:8px 0 10px}
+.communication .comment-form{display:grid;gap:10px;min-width:0}
+.communication .comment-form label{font-weight:650;font-size:.94rem;color:#17243b}
+.communication .comment-form input,.communication .comment-form textarea{width:100%;padding:12px;border:1px solid #8394b0;border-radius:4px;background:#fff;color:#17243b;font:400 16px/1.5 Inter,system-ui,sans-serif;min-height:44px;resize:vertical}
+.communication .comment-form textarea{min-height:120px}
+.communication button.feedback-button{cursor:pointer;font-family:inherit}
+.communication button.feedback-button:disabled{opacity:.55;cursor:not-allowed}
+.communication input:focus-visible,.communication textarea:focus-visible,.communication button:focus-visible{outline:3px solid #1a3a8f;outline-offset:3px}
+.communication .comment-status{font-size:.88rem;min-height:1.5em;overflow-wrap:anywhere}
+.communication .comment-list{list-style:none;padding:0;margin:12px 0}
+.communication .comment-list li{padding:13px 0;border-top:1px solid #dbe2ed;overflow-wrap:anywhere}
+.communication .comment-list p{white-space:pre-wrap;margin:6px 0 0}
+.communication .comment-meta{font-size:.85rem;color:#53627b}
+@media(max-width:320px){.communication .contribution{padding:12px}.communication .bank-code{letter-spacing:0;font-size:.9rem}}
 </style>
 </head>
 <body>
@@ -80,6 +97,14 @@ body{background:#eef2f8;color:#17243b}
 <article class="copy pad" aria-label="Comunicación personal">
 <p>Si has llegado hasta aquí, probablemente nos hemos encontrado en la calle. He elegido pedir contribuciones —a las que llamo limosna— como una manera de sostenerme en mis circunstancias actuales. Comprendo que esta decisión pueda suscitar preguntas y considero importante poder responderlas.</p>
 <p>Me encuentro en un proceso de recuperación de carácter atípico. Estoy aprendiendo a vivir respetando mi propia individualidad, tanto en lo teórico como en la práctica. Este instrumento es un primer paso para comunicar lo que estoy haciendo y abrir un diálogo con quienes tengan interés en comprenderlo, cuestionarlo o aportar algo a su desarrollo.</p>
+<section id="aportar" class="contribution" aria-labelledby="aportar-title">
+<h2 id="aportar-title">Aportaciones voluntarias</h2>
+<p>Las contribuciones que reciba estarán destinadas a cubrir mis gastos alimenticios, permitiéndome dedicar tiempo y esfuerzo al desarrollo de Khora y Otro Gran Programa. Toda aportación es voluntaria.</p>
+<p><strong>Banorte · CLABE interbancaria</strong><code id="clabe" class="bank-code">072164011486478766</code></p>
+<button class="feedback-button" id="copy-clabe" type="button">Copiar CLABE</button>
+<p id="bank-status" class="comment-status" role="status" aria-live="polite"></p>
+<p class="feedback-note">Antes de transferir, confirma que el titular de la cuenta corresponde al destinatario. La titularidad bancaria está pendiente de acreditación. No se ofrece recibo deducible. <a href="../transparencia.html">Cuentas Claras</a>.</p>
+</section>
 <section class="faq-block" id="preguntas" aria-labelledby="faq-title">
 <h2 id="faq-title">Preguntas frecuentes</h2>
 <details open><summary>¿Por qué pide dinero en la calle?</summary><p>He elegido temporalmente esta actividad como una manera de sostenerme mientras desarrollo una solución a determinados problemas de mi vida. Comprendo que mi decisión pueda suscitar preguntas.</p></details>
@@ -91,16 +116,28 @@ body{background:#eef2f8;color:#17243b}
 <details><summary>¿Es necesario contribuir económicamente?</summary><p>No. Puedes conocer mi situación, hacer preguntas, expresar desacuerdo o compartir tus observaciones sin realizar ninguna aportación.</p></details>
 </section>
 <section id="participar" class="feedback-block" aria-labelledby="feedback-title">
-<h2 id="feedback-title">Participar</h2>
-<p>¿Hay algo que quieras preguntar, cuestionar o comentar? Tus observaciones pueden ayudarme a mejorar este instrumento.</p>
-<div class="feedback-actions">
-<a class="feedback-button" href="mailto:the.willfreeman@gmail.com?subject=OGP%20%E2%80%94%20Pregunta%20para%20el%20instrumento%20de%20comunicaci%C3%B3n">Enviar una pregunta</a>
-<a class="feedback-button secondary" href="mailto:the.willfreeman@gmail.com?subject=OGP%20%E2%80%94%20Observaci%C3%B3n%20o%20desacuerdo">Enviar una observación</a>
-</div>
-<p class="feedback-note">Los enlaces abren tu correo electrónico; no publican comentarios automáticamente.</p>
+<h2 id="feedback-title">Participa en esta conversación</h2>
+<p>¿Hay algo que quieras preguntar, cuestionar o comentar? Puedes hacerlo aquí mismo, sin crear una cuenta.</p>
+<form class="comment-form" id="comment-form">
+<label for="comment-name">Nombre o seudónimo (opcional)</label>
+<input id="comment-name" name="display_name" maxlength="60" placeholder="Anónimo" autocomplete="off">
+<label for="comment-body">Tu comentario</label>
+<textarea id="comment-body" name="body" maxlength="2000" required placeholder="Escribe tu pregunta, experiencia u observación."></textarea>
+<p class="feedback-note">Al enviarlo, aceptas que tu seudónimo y comentario se almacenen para moderación y puedan publicarse. No incluyas datos personales sensibles ni de terceros. <a href="../privacidad.html#comentarios">Privacidad de comentarios</a>.</p>
+<button type="submit" id="comment-submit" class="feedback-button" disabled>Enviar comentario</button>
+<p id="comment-status" class="comment-status" role="status" aria-live="polite">Cargando el servicio de comentarios…</p>
+<noscript><p>Activa JavaScript para enviar comentarios.</p></noscript>
+</form>
+<h2>Comentarios de la comunidad</h2>
+<p class="feedback-note">Las aportaciones se revisan antes de hacerse públicas. La discrepancia es bienvenida.</p>
+<button type="button" class="feedback-button secondary" id="comment-refresh">Actualizar comentarios</button>
+<p id="comment-list-status" class="comment-status" role="status" aria-live="polite"></p>
+<ul id="comment-list" class="comment-list" aria-label="Comentarios publicados"></ul>
 </section>
 <a class="back" href="../">← Volver a Otro Gran Programa</a>
 </article>
 </main>
+<script src="../assets/js/backend-config.js"></script>
+<script src="../assets/js/communication-comments.js?v=1"></script>
 </body>
 </html>
