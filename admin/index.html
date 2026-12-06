@@ -13,7 +13,7 @@
     <section id="auth-view" class="auth-card">
       <div class="eyebrow">OTRO GRAN PROGRAMA · CONTROL</div>
       <h1>Administración</h1>
-      <p class="muted">Acceso privado a telemetría, tráfico, usuarios e integraciones.</p>
+      <p class="muted">Acceso privado a Cuentas Claras, sesiones de trabajo, comentarios y administración.</p>
       <form id="login-form" class="stack">
         <label>Email<input id="email" type="email" autocomplete="username" required></label>
         <label>Contraseña<input id="password" type="password" autocomplete="current-password" required></label>
@@ -35,6 +35,7 @@
         <button class="tab" data-panel="traffic">Tráfico</button>
         <button class="tab" data-panel="events">Eventos</button>
         <button class="tab" data-panel="integrations">Integraciones</button>
+        <button class="tab" data-panel="finance">Cuentas Claras</button>
         <button class="tab" data-panel="comments">Comentarios</button>
         <button class="tab" data-panel="users">Usuarios</button>
         <button class="tab" data-panel="access">Acceso</button>
@@ -69,6 +70,7 @@
           </div>
         </section>
 
+        <section id="panel-finance" class="panel"><div class="panel-head"><div><div class="eyebrow">LIBRO Y ACTIVIDAD</div><h2>Cuentas Claras</h2></div><a class="ghost finance-public-link" href="../transparencia.html" target="_blank" rel="noopener">Vista pública</a></div><div id="finance-admin"></div></section>
         <section id="panel-comments" class="panel">
           <div class="panel-head"><div><div class="eyebrow">INTERLOCUCIÓN</div><h2>Comentarios</h2></div><button id="refresh-comments" class="ghost">Actualizar</button></div>
           <label>Estado <select id="comments-filter"><option value="pending">Pendientes</option><option value="approved">Publicados</option><option value="rejected">Rechazados</option></select></label>
@@ -94,6 +96,9 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js"></script>
   <script src="../assets/js/backend-config.js"></script>
-  <script src="admin.js"></script>
+  <script src="../assets/js/cuentas-ledger.js?v=4"></script>
+  <script src="../assets/js/cuentas-ledger-client.js?v=4"></script>
+  <script src="finance-admin.js?v=4"></script>
+  <script src="admin.js?v=4"></script>
 </body>
 </html>

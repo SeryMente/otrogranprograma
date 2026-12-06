@@ -5,26 +5,26 @@
   const authView=document.getElementById("auth-view"),dash=document.getElementById("dashboard-view");
   const form=document.getElementById("login-form"),msg=document.getElementById("login-message");
   const identity=document.getElementById("identity"),status=document.getElementById("system-status");
-  let client=null,profile=null,currentUser=null;
+  let client=null,profile=null,currentUser=null,finance=null,authEpoch=0;
 
   function setStatus(text,tone){status.textContent=text;status.dataset.tone=tone||"neutral";}
   function number(v){return new Intl.NumberFormat("es-MX").format(Number(v||0));}
   function esc(v){return String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");}
-  function showAuth(){authView.classList.remove("hidden");dash.classList.add("hidden");document.getElementById("moderation-list").replaceChildren();profile=null;currentUser=null;}
+  function showAuth(){if(finance){finance.dispose();finance=null;}document.getElementById("finance-admin").replaceChildren();authView.classList.remove("hidden");dash.classList.add("hidden");document.getElementById("moderation-list").replaceChildren();profile=null;currentUser=null;}
   function showDash(){authView.classList.add("hidden");dash.classList.remove("hidden");identity.textContent=currentUser?.email||"";}
 
-  async function loadProfile(userId){
+  async function loadProfile(userId,epoch=authEpoch){
     const r=await client.from("app_profiles").select("user_id,email,display_name,role,created_at,updated_at").eq("user_id",userId).maybeSingle();
-    if(r.error)throw r.error; profile=r.data; return profile;
+    if(r.error)throw r.error;if(epoch!==authEpoch)return null; profile=r.data; return profile;
   }
   function requireAdmin(){if(!profile||profile.role!=="admin")throw new Error("not_admin");}
 
-  async function claimFirstAdmin(user){
+  async function claimFirstAdmin(user,epoch=authEpoch){
     if(!user?.email || user.email.toLowerCase()!=="the.willfreeman@gmail.com") return null;
     try{
       const r=await client.functions.invoke("ogp-admin-claim");
       if(!r.error && r.data?.promoted){
-        await loadProfile(user.id);
+        await loadProfile(user.id,epoch);
         return r.data;
       }
       return null;
@@ -38,9 +38,11 @@
       document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
       document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
       b.classList.add("active"); document.getElementById("panel-"+b.dataset.panel).classList.add("active");
-      if(b.dataset.panel==="comments")loadComments().catch(e=>setStatus(e.message,"error"));
+      if(b.dataset.panel==="comments")loadComments().catch(e=>setStatus(e.message,"error"));if(b.dataset.panel==="finance")openFinance();
     }));
   }
+
+  function openFinance(){requireAdmin();if(!finance)finance=window.OGPFinanceAdmin.mount(document.getElementById('finance-admin'),client);}
 
   async function loadOverview(){
     requireAdmin();
@@ -167,21 +169,29 @@
     catch(e){console.error(e);setStatus("Error de backend: "+(e.message||e),"error");}
   }
 
-  async function authenticate(user){
-    currentUser=user; await loadProfile(user.id);
-    if(profile?.role!=="admin"){
-      await claimFirstAdmin(user);
-      await loadProfile(user.id);
-    }
+  async function authenticate(user,epoch){
+    await loadProfile(user.id,epoch);if(epoch!==authEpoch)return;
+    currentUser=user;
+    if(profile?.role!=="admin"){await claimFirstAdmin(user,epoch);if(epoch!==authEpoch)return;await loadProfile(user.id,epoch);}
+    if(epoch!==authEpoch)return;
     if(profile?.role!=="admin"){showAuth();msg.textContent="La cuenta está autenticada, pero no tiene rol admin.";return;}
-    showDash(); bindTabs(); await refreshAll();
+    showDash();bindTabs();
+    if(document.getElementById("panel-finance").classList.contains("active"))openFinance();
+    await refreshAll();
   }
-
+  function scheduleAuth(session,event){
+    if(event==="TOKEN_REFRESHED"&&session?.user?.id===currentUser?.id&&profile?.role==="admin")return;
+    const epoch=++authEpoch;
+    if(!session?.user){showAuth();return;}
+    // Never await Supabase API calls within its auth-state callback.
+    setTimeout(()=>{if(epoch!==authEpoch)return;authenticate(session.user,epoch).catch(e=>{if(epoch!==authEpoch)return;console.error(e);showAuth();msg.textContent="No se pudo verificar el acceso administrativo.";});},0);
+  }
   async function boot(){
-    if(!ready){setStatus("Backend no configurado.","error");msg.textContent="Configura assets/js/backend-config.js con la URL y publishable key públicas de Supabase.";return;}
+    if(!ready){setStatus("Backend no configurado.","error");msg.textContent="Configura la URL y clave publicable de Supabase.";return;}
+    if(client)return;
     client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-    client.auth.onAuthStateChange(async(_event,session)=>{if(!session?.user){showAuth();return;}try{await authenticate(session.user);}catch(e){console.error(e);showAuth();msg.textContent="No se pudo verificar el acceso administrativo.";}});
-    const r=await client.auth.getSession(); if(r.data.session?.user){try{await authenticate(r.data.session.user);}catch(e){console.error(e);showAuth();}}
+    client.auth.onAuthStateChange((event,session)=>scheduleAuth(session,event));
+    const epoch=authEpoch;const r=await client.auth.getSession();if(epoch===authEpoch&&r.data.session?.user)scheduleAuth(r.data.session,"INITIAL_SESSION");
   }
 
   form.addEventListener("submit",async e=>{e.preventDefault();msg.textContent="";if(!ready){msg.textContent="Backend no configurado.";return;}try{
@@ -190,7 +200,7 @@
     if(r.error)msg.textContent="No se pudo iniciar sesión. Verifica las credenciales.";
   }catch(err){console.error(err);msg.textContent="No se pudo iniciar sesión.";}});
 
-  document.getElementById("signout").addEventListener("click",async()=>{if(client)await client.auth.signOut();});
+  document.getElementById("signout").addEventListener("click",async()=>{if(client){const r=await client.auth.signOut();if(!r.error){authEpoch++;showAuth();}}});
   document.getElementById("refresh-overview").addEventListener("click",()=>loadOverview().catch(e=>setStatus(e.message,"error")));
   document.getElementById("refresh-traffic").addEventListener("click",()=>loadTraffic().catch(e=>setStatus(e.message,"error")));
   document.getElementById("refresh-events").addEventListener("click",()=>loadEvents().catch(e=>setStatus(e.message,"error")));

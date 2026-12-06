@@ -18,7 +18,7 @@ const own=(o,k)=>Object.hasOwn(o,k);
 const media=['efectivo','transferencia'];
 const origins=['aportacion','propia','igualacion','limosna'];
 const arrays=['necesidades','ingresos','egresos','reembolsos','asignaciones','reservas_meta','correcciones','cortes','sesiones','especie'];
-function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
+function today(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;}
 function derive(d){
   obj(d,['version','moneda','actualizado','responsable',...arrays,'periodo_recaudacion','igualacion','conciliacion'],'Libro inválido');
   if(d.version!==4||d.moneda!=='MXN'||!day(d.actualizado)||d.responsable!=='Víctor Hugo Torres Méndez')fail('Versión o responsable inválido');
@@ -151,6 +151,10 @@ function apply(book,op,uid){
    const n=need(x.id);const val={id:x.id||make(),titulo:x.titulo,tipo:x.clase,estado:x.estado,costo_centavos:x.costo_centavos, ...(x.clase==='puntual'?{orden:x.orden}:{})};
    if(n){if(n.tipo!==val.tipo)fail('No cambies el tipo histórico');d.necesidades[d.necesidades.indexOf(n)]=val;}else d.necesidades.push(val);
    break;}
+ case 'secuencia':{
+   const queued=d.necesidades.filter(n=>n.tipo==='puntual'&&n.orden!==null&&['activa','prevista'].includes(n.estado)).sort((a,b)=>a.orden-b.orden);
+   if(!Array.isArray(x.ids)||x.ids.length!==queued.length||new Set(x.ids).size!==queued.length||queued.some(n=>!x.ids.includes(n.id)))fail('Secuencia no corresponde a metas pendientes');
+   const priorities=queued.map(n=>n.orden);x.ids.forEach((id,i)=>{need(id).orden=priorities[i];});break;}
  case 'ingreso':{
    const i=record({monto_centavos:x.monto,origen_tipo:x.origen,medio:x.medio,necesidad_id:x.destino||null,concepto:x.concepto,comprobante:x.comprobante||null,campana_id:x.origen==='igualacion'?d.igualacion.id:null});
    d.ingresos.push(i);if(x.reserva>0){exists(x.meta);reserve(i.id,x.meta,x.reserva);}break;}
@@ -171,7 +175,7 @@ function apply(book,op,uid){
  case 'inicio_sesion':{
    if(d.sesiones.some(s=>s.estado==='abierta'))fail('Cierra la sesión anterior');
    const s=record({frente:x.frente,objetivo:x.objetivo,estado:'abierta',fecha_cierre:null,minutos:null,resultado:null,siguiente:null});let i=null;
-   if(!cents(x.monto))fail('Declara el efectivo contado, incluso si es cero');
+   if(!cents(x.monto))fail('Declara el efectivo contado, incluso si es cero');if(x.monto===0&&x.reserva>0)fail('No se puede reservar efectivo no recibido');
    if(x.monto){i=record({monto_centavos:x.monto,origen_tipo:'aportacion',medio:'efectivo',necesidad_id:x.destino||null,concepto:'Recuento de aportaciones en efectivo',comprobante:null,campana_id:null});d.ingresos.push(i);if(x.reserva>0)reserve(i.id,x.meta,x.reserva);}
    d.sesiones.push(s);d.cortes.push(record({monto_centavos:x.monto,ingreso_id:i?.id||null,sesion_id:s.id}));break;}
  case 'cerrar_sesion':{const s=d.sesiones.find(s=>s.estado==='abierta');if(!s)fail('No hay sesión abierta');Object.assign(s,{estado:'cerrada',fecha_cierre:date,minutos:x.minutos,resultado:x.resultado,siguiente:x.siguiente});break;}
