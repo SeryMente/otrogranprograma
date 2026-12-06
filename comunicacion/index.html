@@ -5,107 +5,94 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1a3a8f">
-<meta name="description" content="Una comunicación personal sobre neurodiversidad, recuperación y respeto propio.">
+<meta name="description" content="Una comunicación personal y colaborativa sobre neurodiversidad, recuperación y respeto propio.">
 <title>Una manera propia de vivir · Otro Gran Programa</title>
 <link rel="canonical" href="https://serymente.github.io/otrogranprograma/comunicacion/">
-<link rel="stylesheet" href="../assets/css/instrument.css?v=v1.7.0-20261007">
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet"/>
+<link href="../assets/css/instrument.css?v=v1.7.0-20261007" rel="stylesheet"/>
+<link href="../assets/css/additions.css?v=v1.7.0-20261007" rel="stylesheet"/>
+<link href="../assets/css/themes.css?v=v0.13-20260618-215135" rel="stylesheet"/>
+<link href="../assets/css/story.css?v=v1.3-20261005" rel="stylesheet"/>
+<link href="../assets/css/story-v3.css?v=v1.42.0-20261008" rel="stylesheet"/>
 <style>
 body{background:#eef2f8;color:#17243b}
-.communication{max-width:760px;margin:clamp(14px,5vw,56px) auto;background:#fff;border:1px solid #dbe2ed;box-shadow:0 8px 30px rgba(26,58,143,.06)}
-.communication .mast{padding:clamp(28px,7vw,56px) clamp(22px,7vw,60px) 24px;border-bottom:1px solid #dbe2ed}
-.communication .mast h1{color:#17243b;font-size:clamp(2.1rem,6vw,3.55rem);line-height:1.08;letter-spacing:-.035em}
-.communication .mast .sub{margin:12px 0 0;color:#53627b;font-size:1rem}
-.communication .flag{color:#1a3a8f;letter-spacing:.12em}
-.communication .copy{padding:26px clamp(22px,7vw,60px) 28px}
-.communication .copy p{font-size:clamp(1rem,2.5vw,1.075rem);line-height:1.76;margin:0 0 1em;color:#263650;overflow-wrap:break-word}
-.communication .copy h2{font:700 .79rem/1.5 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:#1a3a8f;margin:1.8em 0 .65em}
-.communication .copy h2:first-child{margin-top:0}
-.communication .closing{padding-top:1em;border-top:1px solid #dbe2ed}
-.communication .byline{font-size:.83rem;color:#53627b}
-.communication .back{display:inline-block;color:#1a3a8f;font-weight:600;font-size:.9rem;padding:9px 0;min-height:44px}
-@media(max-width:780px){.communication{margin:10px;box-shadow:none}}
-@media print{body{background:#fff}.communication{margin:0;border:0;box-shadow:none;max-width:none}.communication .back{display:none}.communication .mast,.communication .copy{padding:12px 0}.communication .copy p{font-size:11pt;line-height:1.45}}
-
-.communication .jump-links{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
-.communication .jump-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid #c4cfe3;border-radius:4px;color:#1a3a8f;font-size:.86rem;font-weight:650;text-decoration:none}
-.communication section[id]{scroll-margin-top:20px}
+.communication-brand{max-width:1220px;margin:auto;padding:10px 18px}
+.communication-brand a{display:inline-flex;min-height:44px;align-items:center;color:#1a3a8f;font-weight:700;border:0}
+.communication-header.ogp-hero{min-height:0!important;display:block!important;width:min(1220px,calc(100% - 32px));padding:clamp(16px,4vw,44px) 0 20px!important;margin:0 auto!important}
+.communication-header .ogp-author-card{margin:0 auto;max-width:850px}
+.communication-header .ogp-author-card a{overflow-wrap:anywhere}
+.communication{max-width:760px;margin:0 auto 40px;background:#fff;border:1px solid #dbe2ed;box-shadow:0 8px 30px rgba(26,58,143,.06)}
+.communication .mast{padding:clamp(24px,6vw,48px) clamp(20px,6vw,52px) 18px;border:0}
+.communication .mast h1{font-family:Newsreader,Georgia,serif;color:#17243b;font-size:clamp(2.1rem,6vw,3.55rem);line-height:1.08;letter-spacing:-.035em;white-space:normal;overflow-wrap:break-word}
+.communication .copy{padding:0 clamp(20px,6vw,52px) 30px}
+.communication .copy p{font-size:clamp(1rem,2.5vw,1.075rem);line-height:1.65;margin:0 0 1em;color:#263650;overflow-wrap:break-word}
+.communication .copy h2{font:700 .85rem/1.5 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:#1a3a8f;margin:1.6em 0 .7em}
 .communication a:focus-visible,.communication summary:focus-visible{outline:3px solid #1a3a8f;outline-offset:3px}
-.communication .faq-block,.communication .bio-block,.communication .feedback-block{margin:0 0 26px;padding-bottom:25px;border-bottom:1px solid #dbe2ed}
-.communication .copy .section-intro{color:#53627b;font-size:.95rem;line-height:1.55}
 .communication .faq-block details{border:1px solid #dbe2ed;border-radius:5px;margin:8px 0;background:#fff}
-.communication .faq-block summary{cursor:pointer;min-height:44px;padding:13px 14px;font-weight:650;line-height:1.4;color:#17243b}
+.communication .faq-block summary{cursor:pointer;min-height:44px;padding:13px 14px;font-weight:650;line-height:1.4;color:#17243b;overflow-wrap:break-word}
 .communication .faq-block details[open]{background:#f3f6fb}
 .communication .faq-block details p{padding:0 14px 14px;margin:0;line-height:1.6;font-size:1rem}
-.communication .bio-line{list-style:none;margin:16px 0 0;padding:0 0 0 18px;border-left:2px solid #c4cfe3}
-.communication .bio-line li{position:relative;margin:0 0 18px;padding:0 0 0 7px}
-.communication .bio-line li:last-child{margin-bottom:0}
-.communication .bio-line li::before{content:"";position:absolute;left:-24px;top:7px;width:10px;height:10px;border-radius:50%;background:#1a3a8f;border:2px solid #fff;box-sizing:content-box}
-.communication .bio-line h3{font-size:1rem;line-height:1.3;color:#1a3a8f;margin:0 0 5px;font-weight:750}
-.communication .bio-line p{font-size:1rem;line-height:1.6;margin:0}
+.communication .feedback-block{margin-top:26px;padding-top:6px;border-top:1px solid #dbe2ed}
 .communication .feedback-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
 .communication .feedback-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 15px;border-radius:4px;background:#1a3a8f;color:white;border:1px solid #1a3a8f;font-size:.9rem;font-weight:650;text-align:center;text-decoration:none}
 .communication .feedback-button.secondary{background:#fff;color:#1a3a8f}
 .communication .copy .feedback-note{font-size:.84rem;color:#53627b;line-height:1.5}
-@media(max-width:360px){.communication .feedback-button{width:100%}.communication .jump-links a{padding:7px 9px}}
-@media print{.communication .jump-links,.communication .feedback-actions{display:none}}
+.communication .back{display:inline-flex;align-items:center;color:#1a3a8f;font-weight:600;font-size:.9rem;min-height:44px}
+@media(max-width:780px){.communication{margin:0 10px 24px;box-shadow:none}}
+@media(max-width:360px){.communication .feedback-button{width:100%}}
+@media print{body{background:#fff}.communication{margin:0;border:0;box-shadow:none;max-width:none}.communication-brand,.communication .back,.communication .feedback-actions{display:none}.communication .mast,.communication .copy{padding:12px 0}}
 </style>
 </head>
 <body>
+<header class="communication-brand"><a href="../"><span aria-hidden="true">←&nbsp;</span> Otro Gran Programa</a></header>
+<div class="ogp-hero communication-header" aria-label="Presentación del autor">
+<div class="ogp-author-card" id="autor">
+<figure class="ogp-author-portrait">
+<img alt="Retrato de Victor Hugo Torres Mendez" decoding="async" fetchpriority="high" height="900" src="https://i.ibb.co/ccwwVstc/481297598-1179907997182490-511906674960971516-n.jpg" width="720"/>
+</figure>
+<div class="ogp-author-body">
+<h2>Victor Hugo Torres Mendez</h2>
+<p class="ogp-author-lema">Patria pendiente, lo que deviene aún.</p>
+<div class="ogp-author-meta">
+<p class="ogp-author-role">Desarrollador independiente <span aria-hidden="true">·</span> Intérprete médico / traductor español–inglés</p>
+<p class="ogp-author-study">Ingeniería de Seguridad de la Información · Universidad Autónoma de Guadalajara · Matrícula 5125461</p>
+<div class="ogp-author-contacts">
+<a href="mailto:the.willfreeman@gmail.com">the.willfreeman@gmail.com</a>
+<span aria-hidden="true">·</span>
+<a href="tel:+526143697381">614 369 7381</a>
+</div>
+</div>
+</div>
+</div>
+</div>
 <main class="communication" id="contenido">
 <header class="mast">
-<div class="flag">Otro Gran Programa · Comunicación personal</div>
 <h1>Una manera propia de vivir</h1>
-<p class="sub">Neurodiversidad, recuperación y respeto propio.</p>
-<nav class="jump-links" aria-label="Secciones de esta comunicación"><a href="#preguntas">Preguntas frecuentes</a><a href="#trayectoria">Mi trayectoria</a><a href="#resena">Mi situación actual</a><a href="#participar">Participar</a></nav>
 </header>
 <article class="copy" aria-label="Comunicación personal">
+<p>Si has llegado hasta aquí, probablemente nos hemos encontrado en la calle. He elegido pedir contribuciones —a las que llamo limosna— como una manera de sostenerme en mis circunstancias actuales. Comprendo que esta decisión pueda suscitar preguntas y considero importante poder responderlas.</p>
+<p>Me encuentro en un proceso de recuperación de carácter atípico. Estoy aprendiendo a vivir respetando mi propia individualidad, tanto en lo teórico como en la práctica. Este instrumento es un primer paso para comunicar lo que estoy haciendo y abrir un diálogo con quienes tengan interés en comprenderlo, cuestionarlo o aportar algo a su desarrollo.</p>
 <section class="faq-block" id="preguntas" aria-labelledby="faq-title">
 <h2 id="faq-title">Preguntas frecuentes</h2>
-<p class="section-intro">Si has escaneado el código QR de mi cartulina, quizá alguna de estas preguntas sea la que te trajo aquí.</p>
-<details open><summary>¿Por qué pide dinero en la calle?</summary><p>He elegido pedir limosna como una manera de sostenerme en mis circunstancias actuales. No tengo una vivienda estable y he tomado esta decisión por razones que considero prácticas. Entiendo que mi decisión suscite preguntas y quiero poder responderlas.</p></details>
-<details><summary>¿Por qué no se pone a trabajar?</summary><p>Tengo un oficio. Desde 2015 he trabajado de manera independiente; soy intérprete y desarrollador. Mi actividad actual no significa que no pueda trabajar ni que haya renunciado al trabajo. Estoy tratando de resolver dificultades personales que han afectado considerablemente mi desempeño.</p></details>
-<details><summary>¿Para qué solicita contribuciones?</summary><p>Para mi sostenimiento cotidiano. No es necesario que me hagas una aportación para que podamos conversar. En la página principal también puedes consultar la sección de cuentas claras. <a href="../transparencia.html">Consultar Cuentas Claras</a>.</p></details>
-<details><summary>¿Qué tiene que ver esto con la neurodiversidad?</summary><p>El TDAH es, por ahora, uno de los conceptos que utilizo para comprender y comunicar mi experiencia. Mi carácter atípico es relevante para la manera en que organizo mi vida. Comprenderlo no agota mi individualidad ni significa que pretenda explicar todas mis dificultades mediante un diagnóstico.</p></details>
-<details><summary>¿Está pidiendo un trato especial?</summary><p>No considero que la diferencia establezca una superioridad o inferioridad. Lo que necesito es aprender a relacionarme como la persona que soy, y comunicar las dificultades concretas cuando aparezcan. El respeto y la equidad son recíprocos.</p></details>
-<details><summary>¿Qué está tratando de resolver?</summary><p>Estoy construyendo una forma de recuperación que incluye comprender mi individualidad y practicar el respeto hacia mí mismo. Necesito contrastar los conceptos que utilizo y las decisiones que tomo en la vida diaria. No hago responsables a otras personas de mi recuperación.</p></details>
-<details><summary>¿Qué es Otro Gran Programa?</summary><p>Es una iniciativa que surge de mi historia y busca contribuir al alivio de la disfunción familiar. Antes de emprenderla plenamente, tengo que resolver esta etapa de mi propia recuperación, en lo teórico y en lo práctico.</p></details>
-<details><summary>¿Por qué tiene un código QR?</summary><p>Quiero honrar preguntas razonables que me hacen en la calle. Esta página me permite empezar a responderlas sin tener que explicar toda mi historia en cada encuentro. Tus preguntas, observaciones y desacuerdos pueden ayudarme a mejorarla.</p></details>
-</section>
-<section class="bio-block" id="trayectoria" aria-labelledby="bio-title">
-<h2 id="bio-title">Una línea autobiográfica</h2>
-<p class="section-intro">Algunos antecedentes ayudan a comprender cómo llegué a este punto. No pretendo presentar aquí una biografía exhaustiva.</p>
-<ol class="bio-line">
-<li><h3>Adolescencia y juventud</h3><p>Conocí los grupos de recuperación y los anexos desde una edad temprana. Más adelante cursé estudios universitarios en Chihuahua. Estas experiencias forman parte de los antecedentes de mi búsqueda de una manera propia de vivir.</p></li>
-<li><h3>Desde 2015</h3><p>Empecé a trabajar de manera independiente. Mi oficio y mi experiencia como intérprete son parte de la historia que explica por qué pedir limosna hoy no equivale a desconocer el valor del trabajo.</p></li>
-<li><h3>2018–2019</h3><p>Desarrollé un blog de divulgación sobre neurodiversidad. Mi interés por el TDAH y la investigación sobre mi propio funcionamiento se hizo explícito en esa época.</p></li>
-<li><h3>Desintegración y búsqueda</h3><p>La ruptura de mi núcleo familiar y los períodos posteriores de recuperación cambiaron el curso de mi vida. La meditación y Un Curso de Milagros fueron referentes importantes. Fui construyendo una comprensión propia de mi recuperación, distinta de la que había encontrado en otros espacios.</p></li>
-<li><h3>2024–2025</h3><p>Al llegar a una nueva etapa en 2024, todavía trataba de vivir como personas cuyo funcionamiento no era el mío. Hacia el segundo semestre de 2025 volví a examinar esa manera de proceder y a dirigir mi atención a mi individualidad.</p></li>
-<li><h3>Diciembre de 2026</h3><p>He llegado a la conclusión de que reconocer intelectualmente mi carácter atípico no basta: necesito practicar el respeto propio en mis interacciones cotidianas. Esta comunicación es una primera acción concreta de ese trabajo.</p></li>
-</ol>
-</section>
-<section id="resena" aria-label="Mi situación actual">
-<h2>Quién soy</h2>
-<p>Tengo 38 años y llevo ocho hablando de neurodiversidad. Soy una persona neurodivergente y me encuentro en un proceso de recuperación de carácter atípico. Haber superado dificultades de mi pasado no resuelve, por sí solo, el problema de cómo vivir respetando mi propia individualidad.</p>
-<h2>Qué he comprendido</h2>
-<p>Mi carácter atípico no es una opinión sobre mí mismo, sino una característica que puedo identificar y contrastar con los hechos. Todos somos distintos; algunas de nuestras diferencias son, además, menos frecuentes. Eso no confiere superioridad ni inferioridad a nadie. La diversidad es parte de la condición humana y no puedo excluir mi individualidad de la manera en que me concibo y me relaciono con otras personas.</p>
-<p>El término TDAH me sirve actualmente como referencia clínica para comunicar parte de mi experiencia. No lo considero una definición exhaustiva de mi persona ni una explicación definitiva de mi naturaleza. Mi comprensión sigue abierta a las dimensiones del desarrollo personal, las relaciones humanas y la vida espiritual.</p>
-<p>Durante años he experimentado una sensación de irrespeto que, en ocasiones, se ha expresado como incomodidad conmigo mismo y ha afectado mi desempeño en distintas áreas de la vida. Apenas ahora he llegado a la conclusión de que parte de esas dificultades puede estar relacionada con mis propias decisiones y con no haber reconocido plenamente mi condición. Me corresponde examinar esta hipótesis y determinar qué conceptos me permiten comprenderme mejor.</p>
-<h2>Qué estoy haciendo</h2>
-<p>El respeto no es solamente una convicción: es algo que se practica. He decidido mantener presente mi individualidad en mis interacciones cotidianas, cuidar de mí y comunicar lo que resulte pertinente, sin hacer responsables a otras personas de mi recuperación. Estoy construyendo una forma adulta de respeto propio y un autoconcepto congruente con mi realidad. Las cuestiones teóricas que esto suscita siguen abiertas.</p>
-<h2>Por qué te lo comunico</h2>
-<p>Me resulta difícil explicar todo esto en una conversación breve. Esta página me permite hacerlo sin tener que comenzar desde cero en cada encuentro. Si en nuestra interacción surge alguna dificultad, procuraré comunicarla de manera concreta. Me interesa que podamos relacionarnos con conocimiento de nuestra respectiva individualidad y con respeto mutuo.</p>
-<p class="closing">Otro Gran Programa es un horizonte de mi trabajo. Antes de emprenderlo plenamente, necesito recorrer esta etapa, tanto en lo teórico como en lo práctico. Este instrumento es uno de mis primeros pasos.</p>
+<details open><summary>¿Por qué pide dinero en la calle?</summary><p>He elegido temporalmente esta actividad como una manera de sostenerme mientras desarrollo una solución a determinados problemas de mi vida. Comprendo que mi decisión pueda suscitar preguntas.</p></details>
+<details><summary>¿Por qué no se pone a trabajar?</summary><p>Tengo un oficio y sé trabajar. Soy intérprete y desarrollador independiente. Pedir limosna es una decisión que he tomado en mis circunstancias actuales, no una renuncia al trabajo.</p></details>
+<details><summary>¿Qué tiene que ver esto con la neurodiversidad?</summary><p>Soy una persona neurodivergente. Estoy aprendiendo a reconocer las implicaciones prácticas de mi individualidad y a vivir de manera congruente con ella.</p></details>
+<details><summary>¿Qué está tratando de resolver?</summary><p>Estoy construyendo una manera de vivir sustentada en el respeto activo de mi propia individualidad. Es un problema que requiere tanto comprensión teórica como práctica cotidiana.</p></details>
+<details><summary>¿Por qué tiene un código QR?</summary><p>Porque explicar adecuadamente mi situación en una conversación breve resulta difícil. Este instrumento me permite hacerlo de manera gradual y recibir retroalimentación.</p></details>
+<details><summary>¿Qué es Otro Gran Programa?</summary><p>Es una iniciativa que surge de mi trayectoria vital y que busca contribuir al alivio de la disfunción familiar. Mi recuperación actual constituye un paso preliminar para poder emprenderla plenamente.</p></details>
+<details><summary>¿Es necesario contribuir económicamente?</summary><p>No. Puedes conocer mi situación, hacer preguntas, expresar desacuerdo o compartir tus observaciones sin realizar ninguna aportación.</p></details>
 </section>
 <section id="participar" class="feedback-block" aria-labelledby="feedback-title">
-<h2 id="feedback-title">Construyamos esta comunicación</h2>
-<p>Este es un instrumento vivo. Me interesa conocer qué preguntas suscita mi situación y qué partes de mi explicación resultan confusas, insuficientes o cuestionables. No necesitas estar de acuerdo conmigo ni hacer una contribución económica.</p>
+<h2 id="feedback-title">Participar</h2>
+<p>¿Hay algo que quieras preguntar, cuestionar o comentar? Tus observaciones pueden ayudarme a mejorar este instrumento.</p>
 <div class="feedback-actions">
 <a class="feedback-button" href="mailto:the.willfreeman@gmail.com?subject=OGP%20%E2%80%94%20Pregunta%20para%20el%20instrumento%20de%20comunicaci%C3%B3n">Enviar una pregunta</a>
 <a class="feedback-button secondary" href="mailto:the.willfreeman@gmail.com?subject=OGP%20%E2%80%94%20Observaci%C3%B3n%20o%20desacuerdo">Enviar una observación</a>
 </div>
-<p class="feedback-note">Estos enlaces abren tu aplicación de correo electrónico. Tú decides si envías el mensaje. No se publican automáticamente comentarios ni datos personales; si una pregunta inspira una actualización, procuraré tratarla sin identificar a quien la formuló.</p>
+<p class="feedback-note">Los enlaces abren tu correo electrónico; no publican comentarios automáticamente.</p>
 </section>
-<p class="byline">Víctor Hugo Torres Méndez · Documento vivo · 6 de diciembre de 2026</p>
 <a class="back" href="../">← Volver a Otro Gran Programa</a>
 </article>
 </main>
