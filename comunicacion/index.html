@@ -18,30 +18,36 @@
 <link href="../assets/css/story-v3.css?v=v1.42.0-20261008" rel="stylesheet"/>
 <style>
 body{background:#eef2f8;color:#17243b}
-.communication-brand{max-width:1220px;margin:auto;padding:10px 18px}
+.communication-brand{max-width:var(--maxw);margin:auto;padding:10px clamp(12px,3vw,24px);min-width:0}
 .communication-brand a{display:inline-flex;min-height:44px;align-items:center;color:#1a3a8f;font-weight:700;border:0}
-.communication-header.ogp-hero{min-height:0!important;display:block!important;width:min(1220px,calc(100% - 32px));padding:clamp(16px,4vw,44px) 0 20px!important;margin:0 auto!important}
-.communication-header .ogp-author-card{margin:0 auto;max-width:850px}
+.communication-header.ogp-hero{min-height:0!important;padding:clamp(16px,4vw,44px) 0 20px!important;margin:0 auto!important}
+.communication-header .ogp-author-card{min-width:0;margin:0 auto;max-width:100%}
+.communication-header .ogp-author-portrait{max-width:100%}
+.communication-header .ogp-author-body,.communication-header .ogp-author-meta,.communication-header .ogp-author-contacts{min-width:0;max-width:100%}
+.communication-header .ogp-author-body h2{overflow-wrap:anywhere}
 .communication-header .ogp-author-card a{overflow-wrap:anywhere}
-.communication{max-width:760px;margin:0 auto 40px;background:#fff;border:1px solid #dbe2ed;box-shadow:0 8px 30px rgba(26,58,143,.06)}
-.communication .mast{padding:clamp(24px,6vw,48px) clamp(20px,6vw,52px) 18px;border:0}
+.communication.sheet{min-width:0;width:auto;max-width:var(--maxw);margin-top:0;margin-bottom:40px}
+.communication .mast{padding-top:clamp(24px,6vw,48px);padding-bottom:18px;border:0}
 .communication .mast h1{font-family:Newsreader,Georgia,serif;color:#17243b;font-size:clamp(2.1rem,6vw,3.55rem);line-height:1.08;letter-spacing:-.035em;white-space:normal;overflow-wrap:break-word}
-.communication .copy{padding:0 clamp(20px,6vw,52px) 30px}
+.communication .copy{padding-bottom:30px;min-width:0;overflow-wrap:anywhere}
 .communication .copy p{font-size:clamp(1rem,2.5vw,1.075rem);line-height:1.65;margin:0 0 1em;color:#263650;overflow-wrap:break-word}
 .communication .copy h2{font:700 .85rem/1.5 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:#1a3a8f;margin:1.6em 0 .7em}
 .communication a:focus-visible,.communication summary:focus-visible{outline:3px solid #1a3a8f;outline-offset:3px}
-.communication .faq-block details{border:1px solid #dbe2ed;border-radius:5px;margin:8px 0;background:#fff}
-.communication .faq-block summary{cursor:pointer;min-height:44px;padding:13px 14px;font-weight:650;line-height:1.4;color:#17243b;overflow-wrap:break-word}
+.communication .faq-block details{border:1px solid #dbe2ed;border-radius:5px;margin:8px 0;padding:0;background:#fff;min-width:0}
+.communication .faq-block summary{cursor:pointer;min-height:44px;padding:13px 14px;font-weight:650;line-height:1.4;color:#17243b;overflow-wrap:anywhere}
+.communication .faq-block summary::before{flex:none}
 .communication .faq-block details[open]{background:#f3f6fb}
 .communication .faq-block details p{padding:0 14px 14px;margin:0;line-height:1.6;font-size:1rem}
 .communication .feedback-block{margin-top:26px;padding-top:6px;border-top:1px solid #dbe2ed}
-.communication .feedback-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
-.communication .feedback-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 15px;border-radius:4px;background:#1a3a8f;color:white;border:1px solid #1a3a8f;font-size:.9rem;font-weight:650;text-align:center;text-decoration:none}
+.communication .feedback-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;min-width:0}
+.communication .feedback-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 15px;border-radius:4px;background:#1a3a8f;color:white;border:1px solid #1a3a8f;font-size:.9rem;font-weight:650;text-align:center;text-decoration:none;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .communication .feedback-button.secondary{background:#fff;color:#1a3a8f}
 .communication .copy .feedback-note{font-size:.84rem;color:#53627b;line-height:1.5}
 .communication .back{display:inline-flex;align-items:center;color:#1a3a8f;font-weight:600;font-size:.9rem;min-height:44px}
-@media(max-width:780px){.communication{margin:0 10px 24px;box-shadow:none}}
-@media(max-width:360px){.communication .feedback-button{width:100%}}
+@media(max-width:720px){.communication.sheet{margin-bottom:24px}}
+@media(max-width:480px){.communication .feedback-button{width:100%}}
+@media(max-width:320px){.communication .mast,.communication .copy{padding-left:16px;padding-right:16px}.communication .mast h1{font-size:1.8rem}.communication .faq-block summary{padding:12px 10px}.communication .faq-block details p{padding:0 10px 12px}}
+.communication :is(input,textarea,select){width:100%;max-width:100%;min-width:0;font-size:16px}
 @media print{body{background:#fff}.communication{margin:0;border:0;box-shadow:none;max-width:none}.communication-brand,.communication .back,.communication .feedback-actions{display:none}.communication .mast,.communication .copy{padding:12px 0}}
 </style>
 </head>
@@ -67,11 +73,11 @@ body{background:#eef2f8;color:#17243b}
 </div>
 </div>
 </div>
-<main class="communication" id="contenido">
+<main class="communication sheet" id="contenido">
 <header class="mast">
 <h1>Una manera propia de vivir</h1>
 </header>
-<article class="copy" aria-label="Comunicación personal">
+<article class="copy pad" aria-label="Comunicación personal">
 <p>Si has llegado hasta aquí, probablemente nos hemos encontrado en la calle. He elegido pedir contribuciones —a las que llamo limosna— como una manera de sostenerme en mis circunstancias actuales. Comprendo que esta decisión pueda suscitar preguntas y considero importante poder responderlas.</p>
 <p>Me encuentro en un proceso de recuperación de carácter atípico. Estoy aprendiendo a vivir respetando mi propia individualidad, tanto en lo teórico como en la práctica. Este instrumento es un primer paso para comunicar lo que estoy haciendo y abrir un diálogo con quienes tengan interés en comprenderlo, cuestionarlo o aportar algo a su desarrollo.</p>
 <section class="faq-block" id="preguntas" aria-labelledby="faq-title">
