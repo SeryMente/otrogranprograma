@@ -138,19 +138,25 @@
         const option=document.createElement("option");option.value=value;option.textContent=title;state.append(option);
       }
       state.value=row.status;
+      const categoryLabel=document.createElement("label");categoryLabel.textContent="Criterio de revisión";
+      const category=document.createElement("select");category.setAttribute("aria-label","Criterio de revisión");category.required=true;
+      for(const [value,title] of [["","Selecciona un criterio"],["pregunta","Pregunta o propuesta"],["discrepancia","Discrepancia legítima"],["hecho","Afirmación de hecho revisada"],["interpretacion","Interpretación u opinión"],["privacidad","Protección de datos privados"],["abuso","Abuso concreto"],["spam","Spam"],["suplantacion","Suplantación"],["verificacion_pendiente","Verificación pendiente"]]){const o=document.createElement("option");o.value=value;o.textContent=title;category.append(o);}categoryLabel.append(category);
+      const whyLabel=document.createElement("label");whyLabel.textContent="Motivo interno (no se publica)";
+      const why=document.createElement("textarea");why.maxLength=600;why.required=true;whyLabel.append(why);
+      const reviewLabel=document.createElement("label"),review=document.createElement("input");review.type="checkbox";reviewLabel.append(review,document.createTextNode(" Revisé el texto y su contexto; distinguí hechos de interpretación, respeté la discrepancia y la privacidad. No juzgué el valor moral de la persona."));
       const button=document.createElement("button");button.className="primary";button.textContent="Guardar moderación";
       button.addEventListener("click",async()=>{
-        button.disabled=true;const msg=document.getElementById("moderation-status");
+        const msg=document.getElementById("moderation-status");if(!review.checked||!category.value||why.value.trim().length<5){msg.textContent="Selecciona criterio, documenta el motivo y confirma la revisión humana.";return;}button.disabled=true;
         try{
           requireAdmin();
-          const r=await client.from("ogp_communication_comments").update({status:state.value,reply:reply.value.trim()||null}).eq("id",row.id).eq("status",row.status).select("id").single();
+          const r=await client.rpc("ogp_moderate_comment",{p_id:row.id,p_expected_status:row.status,p_expected_reply:row.reply??null,p_status:state.value,p_reply:reply.value.trim()||null,p_category:category.value,p_reason:why.value.trim(),p_reviewed:review.checked});
           if(r.error)throw r.error;
-          msg.textContent="Moderación guardada.";
+          if(r.data!==row.id)throw Error("Revisión no confirmada");msg.textContent="Moderación y criterio registrados.";
           await loadComments();
-        }catch(e){msg.textContent="No se confirmó el cambio. Conservamos la respuesta; actualiza si otro administrador modificó el registro.";}
+        }catch(e){msg.textContent="No se confirmó el cambio. "+(e.message||"Vuelve a consultar.");}
         finally{button.disabled=false;}
       });
-      card.append(name,date,body,label,state,button);list.append(card);
+      card.append(name,date,body,label,state,categoryLabel,whyLabel,reviewLabel,button);list.append(card);
     }
     if(!list.childElementCount){const p=document.createElement("p");p.textContent="No hay comentarios en este estado.";list.append(p);}
   }
