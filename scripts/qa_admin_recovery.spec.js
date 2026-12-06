@@ -45,3 +45,16 @@ test('recovery request handles rate limits',async({page})=>{
  await mock(page,'rate');await page.goto(url+'?recuperar=1');await page.locator('#recovery-email').fill('qa@example.invalid');await page.locator('#recovery-send').click();
  await expect(page.locator('#recovery-message')).toContainText('limita los reenvíos');
 });
+
+test('recovery fails closed when the module fails to load',async({page})=>{
+ await mock(page,'valid');await page.route('**/admin/password-recovery.js?*',r=>r.abort());
+ await page.goto(url+'#access_token=qa-token&refresh_token=qa-refresh&type=recovery');
+ await expect(page.locator('#recovery-message')).toContainText('No se pudo cargar la recuperación');
+ await expect(page.locator('#dashboard-view')).toBeHidden();expect(await page.evaluate(()=>window.qaCalls)).toHaveLength(0);
+ expect(new URL(page.url()).hash).toBe('');
+});
+test('malformed token callback fails closed',async({page})=>{
+ await mock(page,'valid');await page.goto(url+'#access_token=qa-token&refresh_token=qa-refresh');
+ await expect(page.locator('#recovery-message')).toContainText('inválido');
+ await expect(page.locator('#dashboard-view')).toBeHidden();expect(await page.evaluate(()=>window.qaCalls)).toHaveLength(0);
+});

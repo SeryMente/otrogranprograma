@@ -6,7 +6,7 @@
   const get=id=>document.getElementById(id);
   function route(){
     const q=new URLSearchParams(location.search),f=new URLSearchParams(location.hash.slice(1));
-    const isRecovery=q.get('type')==='recovery'||f.get('type')==='recovery';
+    const isRecovery=q.get('type')==='recovery'||f.get('type')==='recovery'||(f.has('access_token')&&!['signup','invite','magiclink','email_change'].includes(f.get('type')));
     const error=q.has('error')||f.has('error')||q.has('error_code')||f.has('error_code');
     if(error)return {mode:'invalid'};
     if(isRecovery)return {mode:'callback',valid:!!(f.get('access_token')&&f.get('refresh_token')&&f.get('type')==='recovery')};
