@@ -10,7 +10,7 @@
   function setStatus(text,tone){status.textContent=text;status.dataset.tone=tone||"neutral";}
   function number(v){return new Intl.NumberFormat("es-MX").format(Number(v||0));}
   function esc(v){return String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");}
-  function showAuth(){authView.classList.remove("hidden");dash.classList.add("hidden");}
+  function showAuth(){authView.classList.remove("hidden");dash.classList.add("hidden");document.getElementById("moderation-list").replaceChildren();profile=null;currentUser=null;}
   function showDash(){authView.classList.add("hidden");dash.classList.remove("hidden");identity.textContent=currentUser?.email||"";}
 
   async function loadProfile(userId){
@@ -31,11 +31,14 @@
     }catch(_){return null;}
   }
 
+  let tabsBound=false;
   function bindTabs(){
+    if(tabsBound)return;tabsBound=true;
     document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
       document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
       document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
       b.classList.add("active"); document.getElementById("panel-"+b.dataset.panel).classList.add("active");
+      if(b.dataset.panel==="comments")loadComments().catch(e=>setStatus(e.message,"error"));
     }));
   }
 
@@ -114,6 +117,42 @@
     setStatus("Rol actualizado.","ok");
   }
 
+  async function loadComments(){
+    requireAdmin();
+    const filter=document.getElementById("comments-filter");
+    const result=await client.from("ogp_communication_comments").select("id,display_name,body,reply,status,created_at").eq("status",filter.value).order("created_at",{ascending:true}).limit(100);
+    if(result.error)throw result.error;
+    const list=document.getElementById("moderation-list");
+    list.replaceChildren();
+    for(const row of result.data||[]){
+      const card=document.createElement("article");card.className="card moderation-card";
+      const name=document.createElement("h3");name.textContent=row.display_name||"Anónimo";
+      const body=document.createElement("p");body.className="moderation-body";body.textContent=row.body;
+      const date=document.createElement("p");date.className="muted";date.textContent=new Date(row.created_at).toLocaleString("es-MX");
+      const label=document.createElement("label");label.textContent="Respuesta del responsable";
+      const reply=document.createElement("textarea");reply.maxLength=2000;reply.value=row.reply||"";label.append(reply);
+      const state=document.createElement("select");state.setAttribute("aria-label","Estado de moderación");
+      for(const [value,title] of [["pending","Pendiente"],["approved","Publicar"],["rejected","Rechazar"]]){
+        const option=document.createElement("option");option.value=value;option.textContent=title;state.append(option);
+      }
+      state.value=row.status;
+      const button=document.createElement("button");button.className="primary";button.textContent="Guardar moderación";
+      button.addEventListener("click",async()=>{
+        button.disabled=true;const msg=document.getElementById("moderation-status");
+        try{
+          requireAdmin();
+          const r=await client.from("ogp_communication_comments").update({status:state.value,reply:reply.value.trim()||null}).eq("id",row.id).eq("status",row.status).select("id").single();
+          if(r.error)throw r.error;
+          msg.textContent="Moderación guardada.";
+          await loadComments();
+        }catch(e){msg.textContent="No se confirmó el cambio. Conservamos la respuesta; actualiza si otro administrador modificó el registro.";}
+        finally{button.disabled=false;}
+      });
+      card.append(name,date,body,label,state,button);list.append(card);
+    }
+    if(!list.childElementCount){const p=document.createElement("p");p.textContent="No hay comentarios en este estado.";list.append(p);}
+  }
+
   async function loadAccess(){
     requireAdmin(); const u=currentUser;
     document.getElementById("access-facts").innerHTML=[
@@ -161,5 +200,7 @@
     const id=button.dataset.userId, select=document.querySelector('.role-select[data-user-id="'+id+'"]');
     updateRole(id,select.value).catch(err=>setStatus(err.message,"error"));
   });
+  document.getElementById("refresh-comments").addEventListener("click",()=>loadComments().catch(e=>setStatus(e.message,"error")));
+  document.getElementById("comments-filter").addEventListener("change",()=>loadComments().catch(e=>setStatus(e.message,"error")));
   boot();
 })();
