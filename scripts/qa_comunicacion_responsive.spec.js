@@ -9,7 +9,16 @@ async function expectCleanPortrait(page){
   const portrait=await page.locator('.ogp-author-portrait').evaluate(figure=>{
     const img=figure.querySelector('img');
     const styles=[getComputedStyle(figure),getComputedStyle(img)];
+    const reference=document.createElement('span');
+    reference.style.filter='contrast(1.03) saturate(0.94) brightness(0.985) drop-shadow(0 6px 16px rgba(23,36,59,.18))';
+    figure.appendChild(reference);
+    const expectedFilter=getComputedStyle(reference).filter;
+    reference.remove();
     return {
+      expectedFilter,
+      fit:getComputedStyle(img).objectFit,
+      transform:getComputedStyle(img).transform,
+      overflow:styles[0].overflow,
       mask:styles.map(s=>s.getPropertyValue('mask-image')||s.getPropertyValue('-webkit-mask-image')),
       filter:styles.map(s=>s.filter),
       shadow:styles.map(s=>s.boxShadow),
@@ -20,7 +29,11 @@ async function expectCleanPortrait(page){
     };
   });
   expect(portrait.mask).toEqual(['none','none']);
-  expect(portrait.filter).toEqual(['none','none']);
+  expect(portrait.expectedFilter).toMatch(/^contrast\(.*saturate\(.*brightness\(.*drop-shadow\(/);
+  expect(portrait.filter).toEqual(['none',portrait.expectedFilter]);
+  expect(portrait.fit).toBe('contain');
+  expect(portrait.transform).toBe('none');
+  expect(portrait.overflow).toBe('visible');
   expect(portrait.shadow).toEqual(['none','none']);
   expect(portrait.border).toEqual([['0px','0px','0px','0px'],['0px','0px','0px','0px']]);
   expect(portrait.radius).toEqual(['0px','0px']);

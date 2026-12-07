@@ -1525,3 +1525,13 @@ html.mobile-nav-open .story-return-overlay{pointer-events:none;opacity:0}
   content:none;
   display:none;
 }
+/* Integracion editorial: ajuste tonal y sombra exterior; imagen completa. */
+.ogp-author-portrait{
+  overflow:visible !important;
+}
+.ogp-author-portrait img,
+.communication-header .ogp-author-portrait img{
+  object-fit:contain;
+  transform:none !important;
+  filter:contrast(1.03) saturate(0.94) brightness(0.985) drop-shadow(0 6px 16px rgba(23,36,59,.18));
+}
