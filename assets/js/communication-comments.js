@@ -40,7 +40,7 @@ form.addEventListener('submit',async e=>{
   try{
     const r=await api('',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({display_name:name||null,body,submission_id:submission.id})});
     if(!r.ok){const detail=await r.json().catch(()=>({}));if(detail.code==='23505'||detail.code==='P0001'){setStatus(status,'No se admiten envíos repetidos o demasiado frecuentes. Intenta más tarde.');return}throw new Error('write')}
-    form.reset();submission=null;setStatus(status,'Comentario recibido. Quedó pendiente de moderación. Gracias por participar.');await load();
+    form.reset();submission=null;setStatus(status,'Comentario recibido. Quedó pendiente de moderación. Gracias por participar.');try{window.OGPAnalytics?.track('conversion',{conversion:'comentario_recibido'})}catch(_){}await load();
   }catch(e){setStatus(status,'No se confirmó el envío. Conservamos tu texto en el formulario para que puedas reintentar.')}
   finally{busy=false;submit.disabled=false;$('comment-name').readOnly=false;$('comment-body').readOnly=false}
 });

@@ -67,9 +67,19 @@
     ]);
     if(s.error)throw s.error; if(t.error)throw t.error;
     const row=s.data?.[0]||{};
-    const cards=[["page_views","Vistas"],["unique_visitors","Visitantes únicos"],["sessions","Sesiones"],["engagements","Engagement"],["cta_clicks","Clicks CTA"],["conversions","Conversiones"]];
+    const cards=[["page_views","Vistas"],["unique_visitors","Navegadores identificados"],["sessions","Sesiones"],["engagements","Engagement"],["cta_clicks","Clicks CTA"],["conversions","Conversiones"]];
     document.getElementById("metric-grid").innerHTML=cards.map(([k,l])=>'<article class="metric"><div class="label">'+l+'</div><div class="value">'+number(row[k])+'</div><div class="label">últimos 30 días</div></article>').join("");
     drawTrend(t.data||[]);
+    // Separate the QR instrument from the historical site-wide aggregate.
+    const scoped=await client.rpc("admin_analytics_instrument_summary",{from_ts:from,to_ts:to});
+    const scopedMount=document.getElementById("instrument-traffic-summary");
+    if(scopedMount){
+      if(scoped.error){scopedMount.textContent="Medición del instrumento no disponible. No equivale a cero visitas.";}
+      else {
+        const q=scoped.data?.[0]||{};
+        scopedMount.innerHTML='<div class="facts"><div><dt>Vistas medidas</dt><dd>'+number(q.page_views)+'</dd></div><div><dt>Navegadores distintos</dt><dd>'+number(q.unique_visitors)+'</dd></div><div><dt>Sesiones con vista</dt><dd>'+number(q.sessions)+'</dd></div><div><dt>Interacciones</dt><dd>'+number(q.engagements)+'</dd></div><div><dt>CTA</dt><dd>'+number(q.cta_clicks)+'</dd></div><div><dt>Comentarios recibidos (eventos)</dt><dd>'+number(q.conversions)+'</dd></div></div><p class="muted">'+(q.last_page_view?'Última vista medida: '+esc(new Date(q.last_page_view).toLocaleString("es-MX")):'Sin vistas medidas en el periodo. No demuestra ausencia de visitantes.')+'</p>';
+      }
+    }
     document.getElementById("site-traffic-summary").innerHTML=
       '<div class="facts"><div><dt>Vistas</dt><dd>'+number(row.page_views)+'</dd></div><div><dt>Visitantes</dt><dd>'+number(row.unique_visitors)+'</dd></div><div><dt>Sesiones</dt><dd>'+number(row.sessions)+'</dd></div><div><dt>Conversiones</dt><dd>'+number(row.conversions)+'</dd></div></div>';
   }
@@ -98,7 +108,7 @@
     const r=await client.from("github_traffic_daily").select("traffic_date,views_total,views_unique,clones_total,clones_unique").order("traffic_date",{ascending:false}).limit(30);
     if(r.error)throw r.error; const rows=r.data||[];
     document.getElementById("github-traffic-status").textContent=rows.length?("Snapshots: "+rows.length):"Sin snapshots";
-    document.getElementById("github-traffic-table").innerHTML=rows.length?'<div class="table-scroll"><table><thead><tr><th>Fecha</th><th>Vistas</th><th>Únicos</th><th>Clones</th><th>Únicos</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.traffic_date)+'</td><td>'+number(r.views_total)+'</td><td>'+number(r.views_unique)+'</td><td>'+number(r.clones_total)+'</td><td>'+number(r.clones_unique)+'</td></tr>').join("")+'</tbody></table></div>':'<p class="muted">El collector diario aún no está desplegado.</p>';
+    document.getElementById("github-traffic-table").innerHTML=rows.length?'<div class="table-scroll"><table><thead><tr><th>Fecha</th><th>Vistas</th><th>Únicos</th><th>Clones</th><th>Únicos</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.traffic_date)+'</td><td>'+number(r.views_total)+'</td><td>'+number(r.views_unique)+'</td><td>'+number(r.clones_total)+'</td><td>'+number(r.clones_unique)+'</td></tr>').join("")+'</tbody></table></div>':'<p class="muted">No hay snapshots archivados; verifica la programación y las credenciales del collector.</p>';
   }
 
   async function loadUsers(){

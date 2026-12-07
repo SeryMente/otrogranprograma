@@ -101,6 +101,9 @@ jobs:
           node --check admin/finance-admin.js
           node --check admin/admin.js
           node --check admin/password-recovery.js
+          node --check assets/js/analytics.js
+          node --check assets/js/analytics-public.js
+          node --check scripts/qa_analytics_instrument.spec.js
           node --test scripts/test_cuentas_plan.cjs scripts/test_cuentas_ledger.cjs
       - name: Contrato narrativo inmutable
         run: |
