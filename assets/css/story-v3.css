@@ -1525,3 +1525,13 @@ html.mobile-nav-open .story-return-overlay{pointer-events:none;opacity:0}
   content:none;
   display:none;
 }
+/* Integracion editorial: sombra exclusivamente exterior; imagen completa. */
+.ogp-author-portrait{
+  overflow:visible !important;
+}
+.ogp-author-portrait img,
+.communication-header .ogp-author-portrait img{
+  object-fit:contain;
+  transform:none !important;
+  filter:drop-shadow(0 3px 7px rgba(23,36,59,.15));
+}
