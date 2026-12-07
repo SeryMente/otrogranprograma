@@ -17,6 +17,9 @@ async function expectCleanPortrait(page){
     return {
       expectedFilter,
       fit:getComputedStyle(img).objectFit,
+      position:getComputedStyle(img).objectPosition,
+      frame:[figure.getBoundingClientRect().width,figure.getBoundingClientRect().height],
+      image:[img.getBoundingClientRect().width,img.getBoundingClientRect().height],
       transform:getComputedStyle(img).transform,
       overflow:styles[0].overflow,
       mask:styles.map(s=>s.getPropertyValue('mask-image')||s.getPropertyValue('-webkit-mask-image')),
@@ -31,7 +34,11 @@ async function expectCleanPortrait(page){
   expect(portrait.mask).toEqual(['none','none']);
   expect(portrait.expectedFilter).toMatch(/^contrast\(.*saturate\(.*brightness\(.*drop-shadow\(/);
   expect(portrait.filter).toEqual(['none',portrait.expectedFilter]);
-  expect(portrait.fit).toBe('contain');
+  expect(portrait.fit).toBe('cover');
+  expect(portrait.position).toBe('56% 43%');
+  expect(Math.abs(portrait.frame[1]-portrait.frame[0]*1.25)).toBeLessThanOrEqual(2);
+  expect(Math.abs(portrait.image[0]-portrait.frame[0])).toBeLessThanOrEqual(2);
+  expect(Math.abs(portrait.image[1]-portrait.frame[1])).toBeLessThanOrEqual(2);
   expect(portrait.transform).toBe('none');
   expect(portrait.overflow).toBe('visible');
   expect(portrait.shadow).toEqual(['none','none']);
