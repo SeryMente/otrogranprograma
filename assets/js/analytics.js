@@ -1,371 +1,98 @@
-/* OGP Analytics — privacy-first first-party telemetry.
- * Tacit-consent by default where legally applicable. No raw IP, MAC, or hardware fingerprint collection.
+/* OGP Analytics — first-party telemetry, existing consent/identity keys.
+ * No raw IP, MAC, hardware fingerprint, comment content or contact data.
  */
-(function () {
-  "use strict";
-
-  const DEFAULTS = {
-    enabled: false,
-    endpoint: "",
-    consentKey: "ogp.analytics.consent.v1",
-    implicitConsent: true,
-    visitorKey: "ogp.analytics.visitor_id.v1",
-    sessionKey: "ogp.analytics.session_id.v1",
-    sessionMaxAgeMs: 30 * 60 * 1000,
-    maxQueue: 20,
-    debug: false
-  };
-
-  const config = Object.assign({}, DEFAULTS, window.OGP_ANALYTICS_CONFIG || {});
-  const state = {
-    consent: null,
-    visitorId: null,
-    sessionId: null,
-    queue: [],
-    initialized: false,
-    lastVisibilityTs: Date.now()
-  };
-
-  function log() {
-    if (config.debug && window.console) {
-      console.debug("[OGP analytics]", ...arguments);
-    }
+(function(){
+  'use strict';
+  const config=Object.assign({enabled:false,endpoint:'',implicitConsent:true,consentKey:'ogp.analytics.consent.v1',visitorKey:'ogp.analytics.visitor_id.v1',sessionKey:'ogp.analytics.session_id.v1',sessionMaxAgeMs:30*60*1000},window.OGP_ANALYTICS_CONFIG||{});
+  const state={consent:null,visitorId:null,sessionId:null,initialized:false,pageView:false,engagement:false,lastActive:null,maxScroll:0};
+  const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  const blocked=()=>navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||window.doNotTrack==='1';
+  const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}};
+  const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}};
+  const remove=k=>{try{localStorage.removeItem(k)}catch(_){}};
+  const uuid=()=>window.crypto?.randomUUID?.()||null;
+  function emit(type,detail){try{window.dispatchEvent(new CustomEvent('ogp:analytics',{detail:{type,...detail}}))}catch(_){}}
+  function getConsent(){const c=read(config.consentKey);return c&&typeof c==='object'?{analytics:c.analytics===true,marketing:false,source:c.source||'stored',updatedAt:c.updatedAt||null}:null}
+  function reflect(){
+    document.querySelectorAll('[data-ogp-privacy-optout]').forEach(el=>{if(state.consent?.analytics===false||blocked()){el.textContent='Medición desactivada';el.setAttribute('aria-disabled','true')}});
   }
-
-  function uuid() {
-    if (window.crypto && typeof window.crypto.randomUUID === "function") {
-      return window.crypto.randomUUID();
-    }
-    throw new Error("crypto.randomUUID is required for OGP analytics");
+  function stop(){state.visitorId=null;state.sessionId=null;state.lastActive=null;remove(config.visitorKey);remove(config.sessionKey);reflect()}
+  function setConsent(value){
+    const c={analytics:value.analytics===true&&!blocked(),marketing:false,source:value.source||'explicit',updatedAt:new Date().toISOString()};
+    if(!write(config.consentKey,c))c.analytics=false;
+    state.consent=c;
+    if(c.analytics&&config.enabled)start();else stop();
+    emit('consent_change',c);return c;
   }
-
-  function readJSON(key) {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : null;
-    } catch (_) {
-      return null;
-    }
+  function identity(){
+    if(!config.enabled||!state.consent?.analytics||blocked())return false;
+    let v=read(config.visitorKey);
+    if(!v||!UUID.test(v.id||'')){const id=uuid();if(!id)return false;v={id,createdAt:Date.now()};if(!write(config.visitorKey,v))return false}
+    const now=Date.now();let s=read(config.sessionKey);const fresh=!s||!UUID.test(s.id||'')||!Number.isFinite(s.lastSeen)||now-s.lastSeen>config.sessionMaxAgeMs||s.lastSeen>now;
+    if(fresh){const id=uuid();if(!id)return false;s={id,lastSeen:now}}else s.lastSeen=now;
+    if(!write(config.sessionKey,s))return false;
+    state.visitorId=v.id;state.sessionId=s.id;
+    if(fresh)send(build('session_start'));
+    return true;
   }
-
-  function writeJSON(key, value) {
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch (_) {
-      // Storage may be disabled; analytics can still work for the current page.
-    }
+  function safeCampaign(value){return typeof value==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(value)?value:null}
+  function campaign(){const p=new URLSearchParams(location.search);return Object.fromEntries(['source','medium','name','content','term'].map(k=>['campaign_'+k,safeCampaign(p.get('utm_'+(k==='name'?'campaign':k)))]))}
+  function referrer(){try{const u=new URL(document.referrer);return /^https?:$/.test(u.protocol)?u.origin:null}catch(_){return null}}
+  function build(name,extra={}){
+    const width=Math.max(document.documentElement.clientWidth||0,window.innerWidth||0),ua=navigator.userAgent||'';
+    const browser=/Edg\//i.test(ua)?'edge':/Chrome\//i.test(ua)?'chrome':/Firefox\//i.test(ua)?'firefox':/Safari\//i.test(ua)?'safari':'other';
+    const os=/Windows/i.test(ua)?'windows':/Android/i.test(ua)?'android':/iPhone|iPad|iPod/i.test(ua)?'ios':/Mac OS X/i.test(ua)?'macos':/Linux/i.test(ua)?'linux':'other';
+    const device=width<768?'mobile':width<1200?'tablet':'desktop';
+    const viewport=width<480?'xs':width<768?'sm':width<1200?'md':width<1600?'lg':'xl';
+    const detail={};
+    if(name==='engagement'&&Number.isInteger(extra.scroll_depth)&&[25,50,75,100].includes(extra.scroll_depth))detail.scroll_depth=extra.scroll_depth;
+    if(name==='engagement'&&Number.isInteger(extra.active_seconds)&&extra.active_seconds>=5&&extra.active_seconds<=60)detail.active_seconds=extra.active_seconds;
+    if(name==='cta_click'&&['cuentas_claras','cuentas_claras_embebida','volver_ogp','comunicacion'].includes(extra.cta))detail.cta=extra.cta;
+    if(name==='conversion'&&extra.conversion==='comentario_recibido')detail.conversion=extra.conversion;
+    return {event_name:name,path:config.canonicalPath||location.pathname,referrer:referrer(),...campaign(),visitor_id:state.visitorId,session_id:state.sessionId,device_class:device,browser_family:browser,os_family:os,viewport_class:viewport,language:navigator.language||null,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||null,consent_analytics:true,consent_marketing:false,schema_version:'2',...detail};
   }
-
-  function remove(key) {
-    try { localStorage.removeItem(key); } catch (_) {}
+  function send(event){
+    if(!config.enabled||!config.endpoint||!state.consent?.analytics||blocked())return false;
+    fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({events:[event]}),keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>{if(!r.ok)throw Error('analytics '+r.status);emit('accepted',{event_name:event.event_name})}).catch(()=>emit('delivery_failed',{event_name:event.event_name}));
+    return true;
   }
-
-  function getConsent() {
-    const value = readJSON(config.consentKey);
-    if (!value || typeof value !== "object") return null;
-    return {
-      analytics: value.analytics === true,
-      marketing: value.marketing === true,
-      updatedAt: typeof value.updatedAt === "string" ? value.updatedAt : null
-    };
+  function track(name,extra){
+    if(!['page_view','session_start','engagement','cta_click','conversion'].includes(name)||!identity())return null;
+    const event=build(name,extra);send(event);return event;
   }
-
-  function setConsent(value) {
-    const consent = {
-      analytics: value.analytics === true,
-      marketing: value.marketing === true,
-      source: typeof value.source === "string" ? value.source : "explicit",
-      updatedAt: new Date().toISOString()
-    };
-
-    writeJSON(config.consentKey, consent);
-    state.consent = consent;
-
-    if (consent.analytics) {
-      ensureIdentity();
-      bindCtas();
-      drainQueue();
-      track("page_view");
-      startEngagementTracking();
-    } else {
-      state.queue.length = 0;
-      state.visitorId = null;
-      state.sessionId = null;
-      remove(config.visitorKey);
-      remove(config.sessionKey);
-    }
-
-    emit("consent_change", consent);
-    return consent;
+  function flush(){
+    if(state.lastActive===null)return;const now=performance.now(),seconds=Math.min(60,Math.floor((now-state.lastActive)/1000));state.lastActive=document.visibilityState==='visible'&&state.consent?.analytics?now:null;
+    if(seconds>=5)track('engagement',{active_seconds:seconds});
   }
-
-  function ensureIdentity() {
-    if (!state.consent?.analytics) return;
-
-    let visitor = readJSON(config.visitorKey);
-    if (!visitor || typeof visitor.id !== "string") {
-      visitor = { id: uuid(), createdAt: Date.now() };
-      writeJSON(config.visitorKey, visitor);
-    }
-    state.visitorId = visitor.id;
-
-    const now = Date.now();
-    let session = readJSON(config.sessionKey);
-    if (
-      !session ||
-      typeof session.id !== "string" ||
-      !Number.isFinite(session.lastSeen) ||
-      now - session.lastSeen > config.sessionMaxAgeMs
-    ) {
-      session = { id: uuid(), lastSeen: now };
-      trackInternalSessionStart = true;
-    } else {
-      session.lastSeen = now;
-      trackInternalSessionStart = false;
-    }
-
-    writeJSON(config.sessionKey, session);
-    state.sessionId = session.id;
-
-    if (trackInternalSessionStart) {
-      send(buildEvent("session_start"));
-    }
+  function startEngagement(){
+    if(state.engagement)return;state.engagement=true;
+    window.addEventListener('scroll',()=>{if(!state.consent?.analytics||document.visibilityState!=='visible')return;const height=Math.max(document.body.scrollHeight,document.documentElement.scrollHeight,1);const pct=Math.min(100,Math.floor((window.scrollY+window.innerHeight)/height*4)*25);if(pct>=25&&pct>state.maxScroll){state.maxScroll=pct;track('engagement',{scroll_depth:pct})}},{passive:true});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flush();state.lastActive=null}else if(state.consent?.analytics)state.lastActive=performance.now()});
+    window.addEventListener('pagehide',()=>{flush();state.lastActive=null});
+    window.addEventListener('pageshow',()=>{if(document.visibilityState==='visible'&&state.consent?.analytics)state.lastActive=performance.now()});
+    window.setInterval(()=>{if(document.visibilityState==='visible')flush()},15000);
   }
-
-  let trackInternalSessionStart = false;
-
-  function classifyDevice() {
-    const width = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
-    if (width < 768) return "mobile";
-    if (width < 1200) return "tablet";
-    return "desktop";
+  function start(){
+    if(!config.enabled||!state.consent?.analytics||!identity())return;
+    if(!state.pageView){state.pageView=true;send(build('page_view'))}
+    if(state.lastActive===null&&document.visibilityState==='visible')state.lastActive=performance.now();
+    startEngagement();
   }
-
-  function classifyBrowser() {
-    const ua = navigator.userAgent || "";
-    if (/Edg\//i.test(ua)) return "edge";
-    if (/Chrome\//i.test(ua) && !/Edg\//i.test(ua)) return "chrome";
-    if (/Firefox\//i.test(ua)) return "firefox";
-    if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) return "safari";
-    return "other";
-  }
-
-  function classifyOS() {
-    const ua = navigator.userAgent || "";
-    if (/Windows/i.test(ua)) return "windows";
-    if (/Android/i.test(ua)) return "android";
-    if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
-    if (/Mac OS X/i.test(ua)) return "macos";
-    if (/Linux/i.test(ua)) return "linux";
-    return "other";
-  }
-
-  function classifyViewport() {
-    const width = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
-    if (width < 480) return "xs";
-    if (width < 768) return "sm";
-    if (width < 1200) return "md";
-    if (width < 1600) return "lg";
-    return "xl";
-  }
-
-  function campaignParams() {
-    const params = new URLSearchParams(window.location.search);
-    return {
-      campaign_source: params.get("utm_source"),
-      campaign_medium: params.get("utm_medium"),
-      campaign_name: params.get("utm_campaign"),
-      campaign_content: params.get("utm_content"),
-      campaign_term: params.get("utm_term")
-    };
-  }
-
-  function buildEvent(name, extra) {
-    return Object.assign({
-      event_name: name,
-      path: window.location.pathname,
-      referrer: document.referrer || null,
-      ...campaignParams(),
-      visitor_id: state.consent?.analytics ? state.visitorId : null,
-      session_id: state.consent?.analytics ? state.sessionId : null,
-      country: null,
-      region: null,
-      device_class: classifyDevice(),
-      browser_family: classifyBrowser(),
-      os_family: classifyOS(),
-      viewport_class: classifyViewport(),
-      language: navigator.language || null,
-      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || null,
-      consent_analytics: state.consent?.analytics === true,
-      consent_marketing: state.consent?.marketing === true,
-      schema_version: "1"
-    }, extra || {});
-  }
-
-  function send(event) {
-    if (!state.consent?.analytics) return false;
-
-    if (!config.endpoint) {
-      state.queue.push(event);
-      if (state.queue.length > config.maxQueue) state.queue.shift();
-      log("queued", event);
-      return true;
-    }
-
-    return fetch(config.endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ events: [event] }),
-      keepalive: true
-    }).then(function (response) {
-      if (!response.ok) throw new Error("analytics endpoint " + response.status);
-      return response;
-    }).catch(function (error) {
-      log("send failed", error);
-      return null;
+  function init(){
+    if(state.initialized)return;state.initialized=true;
+    document.addEventListener('click',e=>{
+      const opt=e.target.closest?.('[data-ogp-privacy-optout]');
+      if(opt){e.preventDefault();setConsent({analytics:false,source:'opposition'});return}
+      const c=e.target.closest?.('[data-analytics-cta]');
+      if(c&&c.tagName!=='DETAILS')track('cta_click',{cta:c.dataset.analyticsCta});
     });
+    document.querySelectorAll('details[data-analytics-cta]').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)track('cta_click',{cta:d.dataset.analyticsCta})}));
+    window.addEventListener('storage',e=>{if(e.key===config.consentKey||e.key===null){state.consent=getConsent();if(!state.consent?.analytics)stop();else if(config.enabled)start()}});
+    state.consent=getConsent();
+    if(blocked()){setConsent({analytics:false,source:'browser_privacy_signal'});return}
+    if(config.enabled&&state.consent===null&&config.implicitConsent){setConsent({analytics:true,source:'tacit'});return}
+    if(state.consent?.analytics)start();else reflect();
   }
-
-  function drainQueue() {
-    if (!config.endpoint || !state.consent?.analytics || !state.queue.length) return;
-    const queued = state.queue.splice(0, state.queue.length);
-    queued.forEach(send);
-  }
-
-  function track(name, extra) {
-    if (!state.consent?.analytics) return null;
-    ensureIdentity();
-    const event = buildEvent(name, extra);
-    send(event);
-    return event;
-  }
-
-  function startEngagementTracking() {
-    if (state.engagementStarted) return;
-    state.engagementStarted = true;
-
-    let maxScroll = 0;
-    let lastSent = 0;
-
-    function maybeScroll() {
-      const documentHeight = Math.max(
-        document.body.scrollHeight,
-        document.documentElement.scrollHeight,
-        1
-      );
-      const viewportBottom = window.scrollY + window.innerHeight;
-      const pct = Math.min(100, Math.round((viewportBottom / documentHeight) * 100));
-      const threshold = Math.floor(pct / 25) * 25;
-      if (threshold >= 25 && threshold > maxScroll) {
-        maxScroll = threshold;
-        track("engagement", { scroll_depth: threshold });
-      }
-    }
-
-    function flushTime() {
-      const now = Date.now();
-      const seconds = Math.max(0, Math.round((now - state.lastVisibilityTs) / 1000));
-      state.lastVisibilityTs = now;
-      if (seconds >= 5 && now - lastSent >= 5000) {
-        lastSent = now;
-        track("engagement", { active_seconds: seconds });
-      }
-    }
-
-    window.addEventListener("scroll", maybeScroll, { passive: true });
-    document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState === "hidden") flushTime();
-      else state.lastVisibilityTs = Date.now();
-    });
-    window.addEventListener("beforeunload", flushTime);
-    window.setInterval(function () {
-      if (document.visibilityState === "visible") flushTime();
-    }, 15000);
-  }
-
-  function bindCtas() {
-    if (state.ctaBound) return;
-    state.ctaBound = true;
-    document.addEventListener("click", function (event) {
-      const target = event.target.closest("a,button");
-      if (!target || !state.consent?.analytics) return;
-
-      const destination = target.href || target.getAttribute("data-destination");
-      if (!destination) return;
-
-      const label = (target.getAttribute("aria-label") || target.textContent || "")
-        .trim()
-        .replace(/\s+/g, " ")
-        .slice(0, 160);
-
-      if (
-        target.matches("[data-analytics-cta]") ||
-        target.closest("[data-analytics-cta]")
-      ) {
-        track("cta_click", {
-          cta: label || "unlabeled",
-          destination: String(destination).slice(0, 512)
-        });
-      }
-    });
-  }
-
-  function emit(type, detail) {
-    try {
-      window.dispatchEvent(new CustomEvent("ogp:analytics", {
-        detail: { type: type, ...detail }
-      }));
-    } catch (_) {}
-  }
-
-  function bindPrivacyControls() {
-    if (state.privacyBound) return;
-    state.privacyBound = true;
-    document.addEventListener("click", function (event) {
-      const target = event.target.closest("[data-ogp-privacy-optout]");
-      if (!target) return;
-      event.preventDefault();
-      setConsent({ analytics: false, marketing: false, source: "opposition" });
-      target.textContent = "Medición desactivada";
-      emit("privacy_opposition", { source: "site_control" });
-    });
-  }
-
-  function init() {
-    if (state.initialized) return;
-    state.initialized = true;
-    state.consent = getConsent();
-
-    bindPrivacyControls();
-
-    if (state.consent === null && config.enabled && config.implicitConsent) {
-      setConsent({ analytics: true, marketing: false, source: "tacit" });
-      return;
-    }
-
-    if (state.consent?.analytics) {
-      ensureIdentity();
-      bindCtas();
-      track("page_view");
-      startEngagementTracking();
-      drainQueue();
-    }
-  }
-
-  window.OGPAnalytics = {
-    init: init,
-    track: track,
-    getConsent: function () { return state.consent; },
-    setConsent: setConsent,
-    reset: function () {
-      setConsent({ analytics: false, marketing: false, source: "opposition" });
-      remove(config.consentKey);
-    }
-  };
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init, { once: true });
-  } else {
-    init();
-  }
+  window.OGPAnalytics={init,track,getConsent:()=>state.consent,setConsent,reset:()=>setConsent({analytics:false,source:'opposition'})};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

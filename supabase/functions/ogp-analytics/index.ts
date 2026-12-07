@@ -35,6 +35,10 @@ type IncomingEvent = {
   consent_analytics: boolean;
   consent_marketing?: boolean;
   schema_version?: string;
+  scroll_depth?: number;
+  active_seconds?: number;
+  cta?: string;
+  conversion?: string;
   ga?: {
     client_id?: string;
     session_id?: string;
@@ -63,6 +67,7 @@ function json(body: unknown, status: number, origin: string | null): Response {
 const rateWindows = new Map<string, { startedAt: number; count: number }>();
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQUESTS = 60;
+const rateSecret=crypto.subtle.generateKey({name:'HMAC',hash:'SHA-256'},false,['sign']);
 
 async function requestRateKey(req: Request): Promise<string | null> {
   const raw =
@@ -73,7 +78,7 @@ async function requestRateKey(req: Request): Promise<string | null> {
   if (!raw) return null;
 
   const bytes = new TextEncoder().encode(raw);
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  const digest = await crypto.subtle.sign('HMAC',await rateSecret,bytes);
   return Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
@@ -83,6 +88,11 @@ function checkRateLimit(key: string | null): boolean {
   if (!key) return true;
 
   const now = Date.now();
+  // In-memory, bounded, ephemeral anti-abuse state; never a stored visitor identifier.
+  if(rateWindows.size>=5000){
+    for(const [k,v] of rateWindows)if(now-v.startedAt>=RATE_WINDOW_MS)rateWindows.delete(k);
+    if(rateWindows.size>=5000&&!rateWindows.has(key))return false;
+  }
   const current = rateWindows.get(key);
 
   if (!current || now - current.startedAt >= RATE_WINDOW_MS) {
@@ -115,23 +125,36 @@ function normaliseEvent(raw: IncomingEvent) {
   const path = cleanString(raw.path, 512);
 
   if (!event_name || !EVENT_NAMES.has(event_name)) throw new Error('invalid event_name');
-  if (!path || !path.startsWith('/')) throw new Error('invalid path');
+  if (!path || !['/otrogranprograma/','/otrogranprograma/index.html','/otrogranprograma/comunicacion','/otrogranprograma/comunicacion/','/otrogranprograma/comunicacion/index.html'].includes(path)) throw new Error('invalid path');
+  const normalizedPath=path.includes('/comunicacion')?'/otrogranprograma/comunicacion/':'/otrogranprograma/';
+  const visitor=cleanUuid(raw.visitor_id),session=cleanUuid(raw.session_id);
+  if(!visitor||!session)throw new Error('invalid identifiers');
+  const detail:Record<string,string|number>={};
+  if(event_name==='engagement'){
+    if(typeof raw.scroll_depth==='number'&&[25,50,75,100].includes(raw.scroll_depth))detail.scroll_depth=raw.scroll_depth;
+    if(typeof raw.active_seconds==='number'&&Number.isInteger(raw.active_seconds)&&raw.active_seconds>=5&&raw.active_seconds<=60)detail.active_seconds=raw.active_seconds;
+  }
+  if(event_name==='cta_click'&&typeof raw.cta==='string'&&['cuentas_claras','cuentas_claras_embebida','volver_ogp','comunicacion'].includes(raw.cta))detail.cta=raw.cta;
+  if(event_name==='conversion'&&raw.conversion==='comentario_recibido')detail.conversion=raw.conversion;
+  const campaign=(value:unknown)=>typeof value==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(value)?value:null;
+  let origin:string|null=null;
+  try{const u=new URL(String(raw.referrer||''));if(['http:','https:'].includes(u.protocol))origin=u.origin}catch(_){}
   if (raw.consent_analytics !== true) throw new Error('analytics consent required');
 
   return {
     event_name,
-    path,
-    referrer: cleanString(raw.referrer),
-    campaign_source: cleanString(raw.campaign_source, 128),
-    campaign_medium: cleanString(raw.campaign_medium, 128),
-    campaign_name: cleanString(raw.campaign_name, 128),
-    campaign_content: cleanString(raw.campaign_content, 128),
-    campaign_term: cleanString(raw.campaign_term, 128),
-    visitor_id: cleanUuid(raw.visitor_id),
-    session_id: cleanUuid(raw.session_id),
-    user_id: cleanString(raw.user_id, 256),
-    country: cleanString(raw.country, 64),
-    region: cleanString(raw.region, 128),
+    path:normalizedPath,
+    referrer:origin,
+    campaign_source:campaign(raw.campaign_source),
+    campaign_medium:campaign(raw.campaign_medium),
+    campaign_name:campaign(raw.campaign_name),
+    campaign_content:campaign(raw.campaign_content),
+    campaign_term:campaign(raw.campaign_term),
+    visitor_id:visitor,
+    session_id:session,
+    user_id:null,
+    country:null,
+    region:null,
     device_class: cleanString(raw.device_class, 32),
     browser_family: cleanString(raw.browser_family, 64),
     os_family: cleanString(raw.os_family, 64),
@@ -139,59 +162,10 @@ function normaliseEvent(raw: IncomingEvent) {
     language: cleanString(raw.language, 32),
     timezone: cleanString(raw.timezone, 64),
     consent_analytics: true,
-    consent_marketing: raw.consent_marketing === true,
-    schema_version: cleanString(raw.schema_version, 16) ?? '1',
+    consent_marketing: false,
+    schema_version: '2',
+    event_detail:detail,
   };
-}
-
-function gaClientIdFromVisitor(visitorId: string | null | undefined): string {
-  if (visitorId) {
-    const hex = visitorId.replace(/-/g, '').slice(0, 16);
-    const left = Number.parseInt(hex.slice(0, 8), 16) >>> 0;
-    const right = Number.parseInt(hex.slice(8, 16), 16) >>> 0;
-    return String(left) + '.' + String(right);
-  }
-
-  const a = crypto.getRandomValues(new Uint32Array(1))[0] >>> 0;
-  const b = crypto.getRandomValues(new Uint32Array(1))[0] >>> 0;
-  return String(a) + '.' + String(b);
-}
-
-async function forwardToGa4(events: IncomingEvent[]) {
-  const measurementId = Deno.env.get('GA4_MEASUREMENT_ID');
-  const apiSecret = Deno.env.get('GA4_API_SECRET');
-
-  if (!measurementId || !apiSecret) return { forwarded: false, reason: 'GA4 not configured' };
-
-  const clientId = gaClientIdFromVisitor(events.find((e) => e.visitor_id)?.visitor_id);
-
-  const payloadEvents = events.map((e) => ({
-    name: e.event_name,
-    params: {
-      page_location: e.path,
-      page_referrer: e.referrer ?? undefined,
-      session_id: e.session_id ? Number.parseInt(e.session_id.replace(/-/g, '').slice(0, 12), 16).toString() : undefined,
-      engagement_time_msec: e.ga?.engagement_time_msec ?? undefined,
-      campaign_source: e.campaign_source ?? undefined,
-      campaign_medium: e.campaign_medium ?? undefined,
-      campaign_name: e.campaign_name ?? undefined,
-    },
-  }));
-
-  const url =
-    'https://www.google-analytics.com/mp/collect' +
-    `?measurement_id=${encodeURIComponent(measurementId)}&api_secret=${encodeURIComponent(apiSecret)}`;
-
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      client_id: clientId,
-      events: payloadEvents,
-    }),
-  });
-
-  return { forwarded: response.ok, status: response.status };
 }
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL');
@@ -238,7 +212,9 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const body = await req.json();
+    const rawBody = await req.text();
+    if(new TextEncoder().encode(rawBody).length>MAX_BODY_BYTES)return json({error:'payload_too_large'},413,origin);
+    const body=JSON.parse(rawBody);
 
     const events: IncomingEvent[] =
       Array.isArray(body) ? body : Array.isArray(body?.events) ? body.events : [body];
@@ -258,16 +234,8 @@ Deno.serve(async (req) => {
       return json({ error: 'storage_failed' }, 500, origin);
     }
 
-    // Forwarding is best-effort. Own storage remains the source of truth.
-    let ga = { forwarded: false as boolean, reason: 'not attempted' as string };
-    try {
-      ga = await forwardToGa4(events);
-    } catch (error) {
-      console.error('GA4 forwarding failed', error);
-      ga = { forwarded: false, reason: 'forwarding_error' };
-    }
-
-    return json({ accepted: normalized.length, ga }, 202, origin);
+    // The existing first-party consent is not authorization for third-party transfer.
+    return json({accepted:normalized.length,ga:{forwarded:false,reason:'first_party_only'}},202,origin);
   } catch (error) {
     console.error('analytics request failed', error);
     return json({ error: 'invalid_request' }, 400, origin);

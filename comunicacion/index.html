@@ -80,6 +80,9 @@ body{background:#eef2f8;color:#17243b}
 </head>
 <body>
 <header class="communication-brand"><a href="../"><span aria-hidden="true">←&nbsp;</span> Otro Gran Programa</a></header>
+<aside aria-label="Privacidad de navegación" style="max-width:var(--maxw,960px);margin:8px auto;padding:8px 16px;font-size:.78rem;line-height:1.5;color:inherit">
+Medición estadística propia de navegación e interacción, con identificadores aleatorios; sin MAC, IP cruda ni huella exhaustiva. Consentimiento tácito cuando resulte aplicable. <a href="../privacidad.html">Aviso de privacidad</a> · <a href="../privacidad.html#oposicion" data-ogp-privacy-optout>No deseo medición</a>.
+</aside>
 <div class="ogp-hero communication-header" aria-label="Presentación del autor">
 <div class="ogp-author-card" id="autor">
 <figure class="ogp-author-portrait">
@@ -120,11 +123,11 @@ body{background:#eef2f8;color:#17243b}
 <h2 id="transparencia-title">Cuentas Claras · Transparencia</h2>
 <p>Consulta el libro público de ingresos, gastos y comprobaciones de Otro Gran Programa. Los movimientos y sus destinos se muestran según la fuente publicada.</p>
 <p class="feedback-note">Consulta la meta de adquisición, los gastos de sostenimiento, el destino de las aportaciones y los reportes de actividad. El libro indica el estado del periodo y lo que se ha publicado efectivamente.</p>
-<details class="transparency-details" id="transparency-details">
+<details class="transparency-details" id="transparency-details" data-analytics-cta="cuentas_claras_embebida">
 <summary>Consultar el libro público aquí</summary>
 <iframe class="transparency-frame" id="transparency-frame" src="../transparencia.html" loading="lazy" title="Cuentas Claras: libro público de ingresos, gastos y comprobaciones"></iframe>
 </details>
-<a class="transparency-link" href="../transparencia.html">Abrir Cuentas Claras a pantalla completa</a>
+<a class="transparency-link" data-analytics-cta="cuentas_claras" href="../transparencia.html">Abrir Cuentas Claras a pantalla completa</a>
 </section>
 <section class="faq-block" id="preguntas" aria-labelledby="faq-title">
 <h2 id="faq-title">Preguntas frecuentes</h2>
@@ -155,10 +158,12 @@ body{background:#eef2f8;color:#17243b}
 <p id="comment-list-status" class="comment-status" role="status" aria-live="polite"></p>
 <ul id="comment-list" class="comment-list" aria-label="Comentarios publicados"></ul>
 </section>
-<a class="back" href="../">← Volver a Otro Gran Programa</a>
+<a class="back" data-analytics-cta="volver_ogp" href="../">← Volver a Otro Gran Programa</a>
 </article>
 </main>
 <script src="../assets/js/backend-config.js"></script>
+<script defer src="../assets/js/analytics-public.js?v=20261206"></script>
+<script defer src="../assets/js/analytics.js?v=20261206"></script>
 <script src="../assets/js/communication-comments.js?v=2"></script>
 <script>
 window.addEventListener("message",function(e){
