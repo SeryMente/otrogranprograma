@@ -1525,7 +1525,7 @@ html.mobile-nav-open .story-return-overlay{pointer-events:none;opacity:0}
   content:none;
   display:none;
 }
-/* Integracion editorial: sombra exclusivamente exterior; imagen completa. */
+/* Integracion editorial: ajuste tonal y sombra exterior; imagen completa. */
 .ogp-author-portrait{
   overflow:visible !important;
 }
@@ -1533,5 +1533,5 @@ html.mobile-nav-open .story-return-overlay{pointer-events:none;opacity:0}
 .communication-header .ogp-author-portrait img{
   object-fit:contain;
   transform:none !important;
-  filter:drop-shadow(0 3px 7px rgba(23,36,59,.15));
+  filter:contrast(1.03) saturate(0.94) brightness(0.985) drop-shadow(0 6px 16px rgba(23,36,59,.18));
 }

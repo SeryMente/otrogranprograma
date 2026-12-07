@@ -10,7 +10,7 @@ async function expectCleanPortrait(page){
     const img=figure.querySelector('img');
     const styles=[getComputedStyle(figure),getComputedStyle(img)];
     const reference=document.createElement('span');
-    reference.style.filter='drop-shadow(0 3px 7px rgba(23,36,59,.15))';
+    reference.style.filter='contrast(1.03) saturate(0.94) brightness(0.985) drop-shadow(0 6px 16px rgba(23,36,59,.18))';
     figure.appendChild(reference);
     const expectedFilter=getComputedStyle(reference).filter;
     reference.remove();
@@ -29,7 +29,7 @@ async function expectCleanPortrait(page){
     };
   });
   expect(portrait.mask).toEqual(['none','none']);
-  expect(portrait.expectedFilter).toMatch(/^drop-shadow\(/);
+  expect(portrait.expectedFilter).toMatch(/^contrast\(.*saturate\(.*brightness\(.*drop-shadow\(/);
   expect(portrait.filter).toEqual(['none',portrait.expectedFilter]);
   expect(portrait.fit).toBe('contain');
   expect(portrait.transform).toBe('none');
