@@ -59,3 +59,23 @@ test('existing opposition and local QA never count a visit',async({page})=>{
   await page.evaluate(()=>window.OGPAnalytics.setConsent({analytics:true}));
   expect(events).toHaveLength(0);
 });
+
+test('only confirmed comment submission is a conversion; no content is sent to analytics',async({page})=>{
+  const events=await prepare(page);let writes=0;
+  await page.route('**/rest/v1/ogp_communication_comments**',r=>{
+    const headers={'Access-Control-Allow-Origin':'https://serymente.github.io','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'GET, POST, OPTIONS'};
+    if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers});
+    if(r.request().method()==='POST'){writes++;return r.fulfill({status:201,headers,body:''})}
+    return r.fulfill({status:200,headers,json:[]});
+  });
+  await page.goto(ROOT+'comunicacion/');
+  await expect(page.locator('#comment-submit')).toBeEnabled();
+  await page.locator('#comment-body').fill('Contenido de prueba que no pertenece a analítica');
+  expect(events.some(e=>e.event_name==='conversion')).toBe(false);
+  await page.locator('#comment-submit').click();
+  await expect(page.locator('#comment-status')).toContainText('Comentario recibido');
+  await expect.poll(()=>events.filter(e=>e.event_name==='conversion').length).toBe(1);
+  expect(writes).toBe(1);
+  expect(events.find(e=>e.event_name==='conversion').conversion).toBe('comentario_recibido');
+  expect(JSON.stringify(events)).not.toContain('Contenido de prueba');
+});

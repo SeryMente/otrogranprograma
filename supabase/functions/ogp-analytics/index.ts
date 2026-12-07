@@ -54,6 +54,7 @@ function corsHeaders(origin: string | null): HeadersInit {
     'Vary': 'Origin',
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
+    'X-OGP-Analytics-Version': '2',
   };
 }
 
@@ -230,14 +231,14 @@ Deno.serve(async (req) => {
       .insert(normalized);
 
     if (error) {
-      console.error('analytics insert failed', error);
+      console.error('analytics insert failed', error.code||'storage_error');
       return json({ error: 'storage_failed' }, 500, origin);
     }
 
     // The existing first-party consent is not authorization for third-party transfer.
     return json({accepted:normalized.length,ga:{forwarded:false,reason:'first_party_only'}},202,origin);
   } catch (error) {
-    console.error('analytics request failed', error);
+    console.error('analytics request rejected');
     return json({ error: 'invalid_request' }, 400, origin);
   }
 });

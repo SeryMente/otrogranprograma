@@ -17,6 +17,18 @@ async function fetchText(url){const r=await fetch(url,{cache:'no-store',signal:A
     assert(adminHtml.includes('id="panel-finance"')&&adminHtml.includes('finance-admin.js?v=4'));
     const recovery=await fetchText(root+'admin/password-recovery.js?verify='+Date.now());assert(adminHtml.includes('id="forgot-password"')&&adminHtml.includes('id="recovery-change"')&&recovery.includes('PASSWORD_RECOVERY')&&recovery.includes('resetPasswordForEmail'));
     assert(comm.includes('id="transparency-frame"')&&comm.includes('id="copy-clabe" type="button" disabled'));
+    // Read-only analytics deployment gate; empty batch is rejected before persistence.
+    const [home,bootstrap,analytics]=await Promise.all(['','assets/js/analytics-public.js','assets/js/analytics.js'].map(p=>fetchText(root+p+'?verify='+Date.now())));
+    for(const html of [home,comm])assert(html.includes('analytics-public.js?v=20261206')&&html.includes('analytics.js?v=20261206')&&html.includes('data-ogp-privacy-optout'));
+    assert(bootstrap.includes("location.origin==='https://serymente.github.io'")&&bootstrap.includes('window.top===window.self'));
+    assert(analytics.includes('consent_marketing:false')&&analytics.includes('schema_version:\'2\''));
+    const endpoint=cfg.supabaseUrl+'/functions/v1/'+cfg.analyticsFunction;
+    const origin='https://serymente.github.io';
+    const pre=await fetch(endpoint,{method:'OPTIONS',headers:{Origin:origin,'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'content-type'},signal:AbortSignal.timeout(15000)});
+    assert.equal(pre.status,204);assert.equal(pre.headers.get('access-control-allow-origin'),origin);assert.equal(pre.headers.get('x-ogp-analytics-version'),'2');
+    const reject=await fetch(endpoint,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({events:[]}),signal:AbortSignal.timeout(15000)});
+    assert.equal(reject.status,400);assert.equal((await reject.json()).error,'invalid_event_count');
+    console.log('ANALYTICS_PUBLIC_READ_ONLY_PASS');
     assert(client.includes('request_id')&&client.includes('ogp_finance_revisions'));
     assert(admin.includes('finance-publish'));assert(model.includes('case \'reembolso\''));assert(worker.includes('finance-v4'));
     console.log(JSON.stringify({result:'LIVE_READ_ONLY_PASS',revision:row.revision,version:row.book.version,inicio:plan.inicio,ingresos:row.book.ingresos.length,egresos:row.book.egresos.length,matching:row.book.igualacion.estado}));return;
