@@ -5,6 +5,28 @@ async function settle(page){
   await page.waitForLoadState('domcontentloaded');
   await page.evaluate(()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3500))]));
 }
+async function expectCleanPortrait(page){
+  const portrait=await page.locator('.ogp-author-portrait').evaluate(figure=>{
+    const img=figure.querySelector('img');
+    const styles=[getComputedStyle(figure),getComputedStyle(img)];
+    return {
+      mask:styles.map(s=>s.getPropertyValue('mask-image')||s.getPropertyValue('-webkit-mask-image')),
+      filter:styles.map(s=>s.filter),
+      shadow:styles.map(s=>s.boxShadow),
+      border:styles.map(s=>[s.borderTopWidth,s.borderRightWidth,s.borderBottomWidth,s.borderLeftWidth]),
+      radius:styles.map(s=>s.borderTopLeftRadius),
+      pseudo:['::before','::after'].map(p=>getComputedStyle(figure,p).display),
+      source:img.getAttribute('src')
+    };
+  });
+  expect(portrait.mask).toEqual(['none','none']);
+  expect(portrait.filter).toEqual(['none','none']);
+  expect(portrait.shadow).toEqual(['none','none']);
+  expect(portrait.border).toEqual([['0px','0px','0px','0px'],['0px','0px','0px','0px']]);
+  expect(portrait.radius).toEqual(['0px','0px']);
+  expect(portrait.pseudo).toEqual(['none','none']);
+  expect(portrait.source).toBe('https://i.ibb.co/ccwwVstc/481297598-1179907997182490-511906674960971516-n.jpg');
+}
 for(const [width,height] of sizes){
   test('communication '+width+'x'+height,async({browser,browserName})=>{
     const device=width<=480&&height>width?(browserName==='webkit'?devices['iPhone 13']:browserName==='chromium'?devices['Pixel 7']:{}):{};
@@ -13,8 +35,10 @@ for(const [width,height] of sizes){
     try{
       const page=await ctx.newPage();
       await page.goto(url,{waitUntil:'domcontentloaded'});await settle(page);
+      await expectCleanPortrait(page);
       const home=await page.evaluate(()=>({sheet:document.querySelector('.sheet').getBoundingClientRect().width,hero:document.querySelector('.ogp-hero').getBoundingClientRect().width,portrait:document.querySelector('.ogp-author-portrait').getBoundingClientRect().width,portraitHeight:document.querySelector('.ogp-author-portrait').getBoundingClientRect().height,card:document.querySelector('.ogp-author-card').getBoundingClientRect().width}));
       await page.goto(url+'comunicacion/',{waitUntil:'domcontentloaded'});await settle(page);
+      await expectCleanPortrait(page);
       const m=await page.evaluate(()=>{
         const w=document.documentElement.clientWidth;
         const selectors='.communication-header,.ogp-author-card,.ogp-author-portrait,.ogp-author-body,.ogp-author-body h2,.ogp-author-meta,.ogp-author-contacts a,.communication,.communication h1,.communication summary,.communication .feedback-button';
